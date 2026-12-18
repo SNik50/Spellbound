@@ -45,9 +45,9 @@ public class ThunderclapSpell extends AnimatedSpell implements ChargeableSpell {
                 .castCondition((context, thunderclapSpell) -> {
                     LivingEntity caster = context.getCaster();
                     Level level = context.getLevel();
-                    double range = 15.0;
-                    if (!context.hasSkill(SBSkills.LONG_SURGE))
-                        range = 10.0;
+                    double range = 10.0;
+                    if (context.hasSkill(SBSkills.LONG_SURGE))
+                        range = 15.0;
 
                     if (context.hasSkill(SBSkills.CHARGED_PARTICLE))
                         range += thunderclapSpell.getCharges() * 3.3F;

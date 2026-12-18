@@ -118,7 +118,7 @@ public abstract class AbstractSpell implements GeoAnimatable, SpellDataHolder, F
     private final CastType castType;
     private final SoundEvent castSound;
     private final boolean fullRecast;
-    private final boolean resetDuration;
+    private final Predicate<SpellContext> resetDuration;
     private final BiPredicate<SpellContext, AbstractSpell> skipEndOnRecast;
     private final BiFunction<SpellContext, AbstractSpell, ResourceLocation> spellLayer;
     private final BiPredicate<SpellContext, AbstractSpell> negativeScaling;
@@ -169,7 +169,7 @@ public abstract class AbstractSpell implements GeoAnimatable, SpellDataHolder, F
         this.castType = builder.castType;
         this.castSound = builder.castSound;
         this.fullRecast = builder.fullRecast;
-        this.resetDuration = builder.resetDuration;
+        this.resetDuration = (Predicate<SpellContext>) builder.resetDuration;
         this.skipEndOnRecast = (BiPredicate<SpellContext, AbstractSpell>) builder.skipEndOnRecast;
         this.spellLayer = (BiFunction<SpellContext, AbstractSpell, ResourceLocation>) builder.spellLayer;
         this.negativeScaling = (BiPredicate<SpellContext, AbstractSpell>) builder.negativeScaling;
@@ -479,7 +479,7 @@ public abstract class AbstractSpell implements GeoAnimatable, SpellDataHolder, F
      * @return A compound tag with new save data
      */
     public @UnknownNullability CompoundTag saveData(CompoundTag compoundTag) {
-        if (this.fullRecast && !this.resetDuration)
+        if (this.fullRecast && !this.resetDuration.test(this.context))
             compoundTag.putInt("previous_duration", this.tickCount);
 
         return compoundTag;
@@ -490,7 +490,7 @@ public abstract class AbstractSpell implements GeoAnimatable, SpellDataHolder, F
      * @param nbt The saved data tag
      */
     public void loadData(CompoundTag nbt) {
-        if (this.fullRecast && !this.resetDuration)
+        if (this.fullRecast && !this.resetDuration.test(this.context))
             this.tickCount = nbt.getInt("previous_duration");
     }
 
@@ -756,7 +756,7 @@ public abstract class AbstractSpell implements GeoAnimatable, SpellDataHolder, F
     }
 
     /**
-     * Hurts the entity entity, taking path level, potency, and magic resistance into account. Suitable for modded damage types.
+     * Hurts the entity, taking path level, potency, and magic resistance into account. Suitable for modded damage types.
      * @param ownerEntity The damage causing entity
      * @param targetEntity The hurt entity
      * @param damageType The damage type
@@ -870,8 +870,8 @@ public abstract class AbstractSpell implements GeoAnimatable, SpellDataHolder, F
      */
     private float getDamageAfterResistances(LivingEntity ownerEntity, LivingEntity targetEntity, ResourceKey<DamageType> damageType, float damageAmount) {
         var effects = SpellUtil.getSpellEffects(targetEntity);
-        float f = (float) (this.getModifiedDamage(ownerEntity, targetEntity, damageAmount) * (1.0F - effects.getMagicResistance()));
-        f *= (float) ownerEntity.getAttributeValue(SBAttributes.ATTACK_POWER);
+        float f = (float) (this.getModifiedDamage(ownerEntity, targetEntity, damageAmount) * ownerEntity.getAttributeValue(SBAttributes.ATTACK_POWER));
+        f *= (float) (1.0F - effects.getMagicResistance());
         var effect = effects.getEffectFromDamageType(damageType);
         return effect != null ? f * (1.0F - effect.getEntityResistance(targetEntity)) : f;
     }
@@ -901,8 +901,12 @@ public abstract class AbstractSpell implements GeoAnimatable, SpellDataHolder, F
         return livingEntity -> SpellUtil.IS_ALLIED.test(livingEntity, this.caster);
     }
 
+    public <T extends Entity> List<T> getNearbyEntities(Class<T> entityClass, Entity source, double range, Predicate<T> exclusiveTo) {
+        return this.level.getEntitiesOfClass(entityClass, this.getInflatedBB(source, range), exclusiveTo);
+    }
+
     public List<LivingEntity> getNearbyEntities(Entity source, double range, Predicate<LivingEntity> exclusiveTo) {
-        return this.level.getEntitiesOfClass(LivingEntity.class, this.getInflatedBB(source, range), exclusiveTo);
+        return this.getNearbyEntities(LivingEntity.class, source, range, exclusiveTo);
     }
 
     public List<LivingEntity> getNearbyEntities(Entity source, double range) {
@@ -935,6 +939,17 @@ public abstract class AbstractSpell implements GeoAnimatable, SpellDataHolder, F
 
     protected List<LivingEntity> getAlliedEntities(double range) {
         return this.getAlliedEntities(this.caster, range);
+    }
+
+    protected void endIfEmpty(List<LivingEntity> entities, Predicate<LivingEntity> removeFromList) {
+        List<LivingEntity> toRemove = new ArrayList<>();
+        for (LivingEntity living : entities) {
+            if (removeFromList.test(living)) {
+                toRemove.add(living);
+            } else {
+
+            }
+        }
     }
 
     /**
@@ -1763,7 +1778,7 @@ public abstract class AbstractSpell implements GeoAnimatable, SpellDataHolder, F
     }
 
     /**
-     * Initializes spells data before activation. Will only activate the spell upon a successful cast condition.
+     * Initializes spell data before activation. Will only activate the spell upon a successful cast condition.
      * @param caster The casting living entity
      * @param level The current level
      * @param blockPos The block position the caster is in when the cast timer ends
@@ -1998,7 +2013,7 @@ public abstract class AbstractSpell implements GeoAnimatable, SpellDataHolder, F
         protected CastType castType = CastType.INSTANT;
         protected SoundEvent castSound;
         protected boolean fullRecast;
-        protected boolean resetDuration;
+        protected Predicate<SpellContext> resetDuration = (context) -> false;;
         protected BiPredicate<SpellContext, T> skipEndOnRecast = (context, spell) -> false;
         protected BiFunction<SpellContext, T, ResourceLocation> spellLayer = (context, spell) -> null;
         protected BiPredicate<SpellContext, T> negativeScaling = (context, spell) -> false;
@@ -2099,6 +2114,12 @@ public abstract class AbstractSpell implements GeoAnimatable, SpellDataHolder, F
          * @return The spells builder
          */
         public Builder<T> fullRecast(boolean resetDuration) {
+            this.fullRecast = true;
+            this.resetDuration = context -> resetDuration;
+            return this;
+        }
+
+        public Builder<T> fullRecast(Predicate<SpellContext> resetDuration) {
             this.fullRecast = true;
             this.resetDuration = resetDuration;
             return this;

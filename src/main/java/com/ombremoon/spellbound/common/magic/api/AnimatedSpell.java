@@ -15,6 +15,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.function.BiFunction;
 import java.util.function.BiPredicate;
+import java.util.function.Predicate;
 
 /**
  * The main class most spells will extend from. Primary utility is to handle spells casting animations.
@@ -146,6 +147,12 @@ public abstract class AnimatedSpell extends AbstractSpell {
         }
 
         public Builder<T> fullRecast(boolean resetDuration) {
+            this.fullRecast = true;
+            this.resetDuration = context -> resetDuration;
+            return this;
+        }
+
+        public Builder<T> fullRecast(Predicate<SpellContext> resetDuration) {
             this.fullRecast = true;
             this.resetDuration = resetDuration;
             return this;

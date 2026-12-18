@@ -16,6 +16,7 @@ import org.jetbrains.annotations.UnknownNullability;
 
 import java.util.function.BiFunction;
 import java.util.function.BiPredicate;
+import java.util.function.Predicate;
 
 @SuppressWarnings("unchecked")
 public abstract class ImbuementSpell extends AnimatedSpell implements RadialSpell {
@@ -255,6 +256,12 @@ public abstract class ImbuementSpell extends AnimatedSpell implements RadialSpel
         }
 
         public Builder<T> fullRecast(boolean resetDuration) {
+            this.fullRecast = true;
+            this.resetDuration = context -> resetDuration;
+            return this;
+        }
+
+        public Builder<T> fullRecast(Predicate<SpellContext> resetDuration) {
             this.fullRecast = true;
             this.resetDuration = resetDuration;
             return this;

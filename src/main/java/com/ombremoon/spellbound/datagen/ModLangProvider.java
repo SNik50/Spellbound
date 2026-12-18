@@ -34,16 +34,18 @@ import java.util.stream.Collectors;
 
 public class ModLangProvider extends LanguageProvider {
 
-    protected static final Map<String, String> REPLACE_LIST = ImmutableMap.of(
-            "tnt", "TNT",
-            "sus", "",
-            "magis", "Magi's",
-            "architects", "Architect's",
-            "swindlers", "Swindler's",
-            "dolphins", "Dolphin's",
-            "mermaids", "Mermaids's",
-            "artisans", "Artisan's",
-            "assassins", "Assassin's"
+    protected static final Map<String, String> REPLACE_LIST = ImmutableMap.ofEntries(
+            Map.entry("tnt", "TNT"),
+            Map.entry("sus", ""),
+            Map.entry("magis", "Magi's"),
+            Map.entry("architects", "Architect's"),
+            Map.entry("swindlers", "Swindler's"),
+            Map.entry("dolphins", "Dolphin's"),
+            Map.entry("mermaids", "Mermaids's"),
+            Map.entry("artisans", "Artisan's"),
+            Map.entry("assassins", "Assassin's"),
+            Map.entry("conductors", "Conductor's"),
+            Map.entry("winters", "Winter's")
     );
 
     public ModLangProvider(PackOutput gen) {
@@ -848,6 +850,18 @@ public class ModLangProvider extends LanguageProvider {
         addSkillTooltip(SBSkills.AFTERSHOCK_COMPRESSION, "If Flame Jet is recast within a short duration, its damage is increased.");
         addSkillTooltip(SBSkills.IRON_MAN, "Cast with a Smoldering Shard. Flame Jet can be channeled to continuously propel the caster.");
 
+        addSkillTooltip(SBSkills.FIRE_RING, "Instantly surrounds the caster inf a ring of fire. Enemies who enter the ring are immediately ignited. Allied fire spells are more potent within the ring.");
+        addSkillTooltip(SBSkills.MOBILE_INFERNO, "The ring moves with the caster.");
+        addSkillTooltip(SBSkills.DIRECTED_BLAZE, "The ring originates where the caster is looking.");
+        addSkillTooltip(SBSkills.REKINDLED_FLAMES, "If the caster exits and re-enters the ring, its duration is refreshed.");
+        addSkillTooltip(SBSkills.EXPANDING_PYRE, "The size of the ring is increased.");
+        addSkillTooltip(SBSkills.SEARING_CRUCIBLE, "Enemies inside the ring take increased fire spell damage.");
+        addSkillTooltip(SBSkills.BACKDRAFT, "Enemies caught in the ring take fire damage and are knocked back in on attempts to escape.");
+        addSkillTooltip(SBSkills.CONVERGING_INFERNO, "The ring closes in on itself, imploding and dealing fire damage to nearby enemies.");
+        addSkillTooltip(SBSkills.IGNITION_COATING, "Projectiles shout out the ring are ignited. Fire spell projectiles deal bonus damage.");
+        addSkillTooltip(SBSkills.ASHEN_AEGIS, "Projectiles shout in the ring are burnt to ash.");
+        addSkillTooltip(SBSkills.VOLCANIC_RIPOSTE, "Cast with a Smoldering Shard. Melee hits at the edge of the ring casts Fireball in that direction.");
+
         addSkillTooltip(SBSkills.SOLAR_RAY, "Fire a beam of fire that deals continuous damage.");
         addSkillTooltip(SBSkills.SUNSHINE, "Doubles the range of Solar Ray.");
         addSkillTooltip(SBSkills.HEALING_LIGHT, "Allies hit by the ray are healed.");
@@ -889,6 +903,30 @@ public class ModLangProvider extends LanguageProvider {
         addSkillTooltip(SBSkills.FROSTIER_WALKER, "Turns lava beneath the caster to Basalt.");
         addSkillTooltip(SBSkills.ICE_BRIDGE, "Gain the ability to freeze the air beneath the caster's feet while sneaking for a short duration.");
 
+        addSkillTooltip(SBSkills.FROST_BOMB, "Turns the target into a living bomb, taking constant frost damage before exploding, damage nearby enemies.");
+        addSkillTooltip(SBSkills.NUMBING_COLD, "Decreases the target's attack power.");
+        addSkillTooltip(SBSkills.ABSOLUTE_ZERO, "Greatly decreases the target's frost resistance.");
+        addSkillTooltip(SBSkills.CRYSTALLIZE, "The target's armor is negated.");
+        addSkillTooltip(SBSkills.WRATH_OF_THE_NORTH, "Melee hits to the target from the caster trigger the bomb early.");
+        addSkillTooltip(SBSkills.BITING_COLD, "Increases the duration and tick damage.");
+        addSkillTooltip(SBSkills.ICE_CHARGE, "Frost Bomb can now be stacked on the same target. Each stack increases the damage taken.");
+        addSkillTooltip(SBSkills.ARCTIC_SNAP, "When Frost Bomb explodes, all Ice Charges are triggered, dealing damage based on the caster's Ruin level.");
+        addSkillTooltip(SBSkills.WINTERS_GRASP, "When Frost Bomb explodes, an Ice Charge is triggered, re-applying Frost Bomb to the target.");
+        addSkillTooltip(SBSkills.HOWLING_BLAST, "Casting on a frozen target instantly detonates Frost Bomb.");
+        addSkillTooltip(SBSkills.ICE_FLOW, "Cast with a Frozen Shard. Frost Bomb is applied to all nearby enemies. Does not stack with Ice Charge.");
+
+        addSkillTooltip(SBSkills.ICY_SHELL, "Encases the caster in a shell of ice. While active, the caster takes significantly reduced damage. The shield immediately shatters upon taking damage, slowing nearby enemies.");
+        addSkillTooltip(SBSkills.EXTENDED_BARRIER, "Increases the shell's duration.");
+        addSkillTooltip(SBSkills.RIME_FORTIFICATION, "The shell gains additional hits at certain spell levels.");
+        addSkillTooltip(SBSkills.FROST_TRAP, "Melee attackers who strike the shell are knocked back and gain frost build-up.");
+        addSkillTooltip(SBSkills.SHATTERING_SHELL, "Projectiles are reflected back, partially breaking the shell, reducing the damage reduction.");
+        addSkillTooltip(SBSkills.COLD_SHROUD, "Ice spells cost less mana and have increased potency while the shell is active.");
+        addSkillTooltip(SBSkills.CRYSTAL_BASTION, "Recast to super-cool the shell into hardened ice. Damage reduction is increased, but the spell's duration is halved and hit Rime Fortification is nullified. Reduces cast and attack speed on enemies with Display Case.");
+        addSkillTooltip(SBSkills.HOT_AND_COLD, "Icy Shell's duration and damage reduction is increased in cold biomes, and decreased in warm biomes.");
+        addSkillTooltip(SBSkills.DISPLAY_CASE, "Icy Shell can be cast on targets. Allies receive half the benefits. Enemies are Rooted for 3 seconds.");
+        addSkillTooltip(SBSkills.BRITTLE_SHELL, "Enemies encased in the shell take increased damage until the shell is broken.");
+        addSkillTooltip(SBSkills.SHATTER_STEP, "Recast to detonate the shell, damaging nearby enemies. Deals bonus damage if super-cooled. Allied targets gain Frost Resistance. Grants bonus resistance if super-cooled.");
+
         addSkillTooltip(SBSkills.SHATTERING_CRYSTAL, "Creates a crystal of ice. Cast again to detonate it, dealing damage to nearby enemies.");
         addSkillTooltip(SBSkills.FRIGID_BLAST, "Enemies hit by the blast are significantly slowed.");
         addSkillTooltip(SBSkills.ICE_SHARD, "Recast on a crystal: destroy it to make it drop a frozen shard.");
@@ -924,6 +962,30 @@ public class ModLangProvider extends LanguageProvider {
         addSkillTooltip(SBSkills.CHAIN_REACTION, "The discharge applies Electric Charge to all nearby enemies, including the caster. The secondary charge is discharged immediately.");
         addSkillTooltip(SBSkills.AMPLIFY, "Electric Charge can be Channeled seconds to increase the damage");
         addSkillTooltip(SBSkills.ALTERNATING_CURRENT, "The discharge has a small chance to instantly kill the entity. Does not work on entity with more than twice the caster's current health. On failure, the caster takes damage proportional to their max health.");
+
+        addSkillTooltip(SBSkills.THUNDERCLAP, "Become a living bolt of lightning, dashing in a straight line, dealing Shock damage to enemies brushed by the trail.");
+        addSkillTooltip(SBSkills.LONG_SURGE, "Increases the dash range.");
+        addSkillTooltip(SBSkills.OVERLOAD, "At the end of the dash, create a shock burst that deals bonus damage and knocks back enemies.");
+        addSkillTooltip(SBSkills.IONIZED_WAKE, "Enemies hit by the end of the dash are stunned.");
+        addSkillTooltip(SBSkills.MAGNETIC_PULL, "Enemies within 3 blocks of the path are drawn inwards.");
+        addSkillTooltip(SBSkills.HYDROCHARGE, "Enemies in water or rain take bonus damage.");
+        addSkillTooltip(SBSkills.FREE_FLOWING, "Thunderclap can dash through walls.");
+        addSkillTooltip(SBSkills.CHARGED_PARTICLE, "Thunderclap can now be charged. Distance and damage scales with the charge.");
+        addSkillTooltip(SBSkills.POWERED_BOOTS, "Temporarily gain additional movement speed after the dash.");
+        addSkillTooltip(SBSkills.LIGHTNING_ROD, "Cast Thunderclap on an enemy to dash directly to it.");
+        addSkillTooltip(SBSkills.CHAIN_LIGHTNING, "Cast with a Storm Shard. Thunderclap dashes to nearby enemies without the need for a target.");
+
+        addSkillTooltip(SBSkills.ELECTRIC_ORB, "Send out an orb that deals damage to nearby enemies. The orb dissipates after a few shocks.");
+        addSkillTooltip(SBSkills.PROLONGED_CHARGE, "Increases the orb's duration and amount of shocks.");
+        addSkillTooltip(SBSkills.EXPANDING_FIELD, "Increases the orb's detection radius");
+        addSkillTooltip(SBSkills.SHOCK_MINE, "Enemies that come in contact with the orb detonate it, dealing Shock damage to enemies within the detection radius.");
+        addSkillTooltip(SBSkills.DISCHARGE, "Recast on an orb to detonate it, dealing Shock damage to enemies within the detection radius.");
+        addSkillTooltip(SBSkills.CHAIN_ARC, "Orbs that burst will detonate other orbs in the detection radius.");
+        addSkillTooltip(SBSkills.RESONANCE, "Shock spell potency is increased when cast within the orb's detection radius.");
+        addSkillTooltip(SBSkills.FLOWING_CURRENT, "The orb will now track and follow the nearest enemy within twice the detection radius.");
+        addSkillTooltip(SBSkills.CONDUCTORS_DIVIDEND, "Each successful shock charges the caster, restoring mana and increasing Shock spell potency.");
+        addSkillTooltip(SBSkills.PLASMA_BALL, "Electric Orb can be charged to forcibly send out the orb at a high velocity.");
+        addSkillTooltip(SBSkills.ELECTRIC_ATTRACTION, "Two orbs within each other's detection radius will attract each other. On collision, the orbs coalesce, doubling in size and damage.");
 
         addSkillTooltip(SBSkills.STORM_RIFT, "Creates a storm portal. If two portals are active, those approaching either get warped across and take shock damage to health and mana.");
         addSkillTooltip(SBSkills.STORM_FURY, "The vortex doubles in size and damage.");

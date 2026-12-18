@@ -34,21 +34,33 @@ import java.util.HashSet;
 
 public class SiphonSpell extends ChanneledSpell implements RadialSpell {
     private static final ResourceLocation SIPHON = CommonClass.customLocation("siphon");
-    private static final ResourceLocation GRIM_REACH = CommonClass.customLocation("grim_reach");
     private static final ResourceLocation WITHERING = CommonClass.customLocation("withering");
     private static final ResourceLocation PARASITIC_LINK = CommonClass.customLocation("parasitic_link");
     private static final ResourceLocation OVERHEAL = CommonClass.customLocation("overheal");
     private static final ResourceLocation ARCANE_FEEDBACK = CommonClass.customLocation("arcane_feedback");
     private static final ResourceLocation IRON_MAIDEN = CommonClass.customLocation("iron_maiden");
     private LivingEntity target;
+    private boolean harvest;
     private int endTick;
     private int overhealStacks;
-    private AbstractSpell targetSpell;
-    private long targetCastTick;
 
     private static Builder<SiphonSpell> createSiphonBuilder() {
         return createChannelledSpellBuilder(SiphonSpell.class)
-                .castCondition((context, spell) -> (spell.isChoice(SBSkills.HARVEST) && context.hasCatalyst(SBItems.CORRUPTED_SHARD.get())) || context.getTarget() instanceof LivingEntity)
+                .castCondition((context, spell) -> {
+                    if ((spell.isChoice(SBSkills.HARVEST) && context.useCatalyst(SBItems.CORRUPTED_SHARD.get()))) {
+                        spell.harvest = true;
+                        return true;
+                    }
+
+                    double castRange = spell.getCastRange();
+                    double range = context.hasSkill(SBSkills.GRIM_REACH) ? castRange * 2 : castRange;
+                    if (spell.getTargetEntity(range) instanceof LivingEntity entity && spell.canAttack(entity)) {
+                        spell.target = entity;
+                        return true;
+                    }
+
+                    return false;
+                })
                 .castAnimation((context, spell) -> new SBAnimation("solar_ray_cast", SBAnimation.Type.CAST, true))
                 .channelAnimation(context -> new SBAnimation("solar_ray_channel", SBAnimation.Type.CHANNEL, true))
                 .stopChannelAnimation(new SBAnimation("solar_ray_end", SBAnimation.Type.CAST, true))
@@ -117,20 +129,12 @@ public class SiphonSpell extends ChanneledSpell implements RadialSpell {
         super.onSpellStart(context);
         Level level = context.getLevel();
         LivingEntity caster = context.getCaster();
-        boolean harvest = this.isChoice(SBSkills.HARVEST) && context.hasCatalyst(SBItems.CORRUPTED_SHARD.get());
         if (!level.isClientSide) {
-            this.target = context.getTarget() instanceof LivingEntity livingEntity && !this.isChoice(SBSkills.HARVEST) ? livingEntity : null;
-            if (context.hasSkill(SBSkills.PARASITIC_LINK) && this.target != null) {
-                var targetHandler = SpellUtil.getSpellHandler(this.target);
-                this.targetSpell = targetHandler.previouslyCastSpell;
-                this.targetCastTick = targetHandler.lastCastTick;
-            }
-
             this.addEventBuff(
-                    caster,
+                    this.target,
                     SBSkills.SIPHON,
                     BuffCategory.BENEFICIAL,
-                    SpellEventListener.Events.DEALT_DAMAGE_POST,
+                    SpellEventListener.Events.POST_DAMAGE,
                     SIPHON,
                     post -> {
                         DamageSource source = post.getSource();
@@ -162,17 +166,6 @@ public class SiphonSpell extends ChanneledSpell implements RadialSpell {
                     }
             );
 
-            if (context.hasSkill(SBSkills.GRIM_REACH)) {
-                this.addSkillBuff(
-                        caster,
-                        SBSkills.GRIM_REACH,
-                        GRIM_REACH,
-                        BuffCategory.BENEFICIAL,
-                        SkillBuff.ATTRIBUTE_MODIFIER,
-                        new ModifierData(SBAttributes.CAST_RANGE, new AttributeModifier(GRIM_REACH, 2.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL))
-                );
-            }
-
             if (context.hasSkill(SBSkills.IRON_MAIDEN)) {
                 this.addEventBuff(
                         caster,
@@ -189,6 +182,22 @@ public class SiphonSpell extends ChanneledSpell implements RadialSpell {
                 );
             }
 
+            if (this.target != null) {
+                if (this.isChoice(SBSkills.SOUL_TAP) && context.hasSkill(SBSkills.PARASITIC_LINK)) {
+                    this.addEventBuff(
+                            this.target,
+                            SBSkills.SIPHON,
+                            BuffCategory.HARMFUL,
+                            SpellEventListener.Events.CAST_SPELL,
+                            PARASITIC_LINK,
+                            castSpellEvent -> {
+                                AbstractSpell spell = castSpellEvent.getSpell();
+                                this.giveMana(caster, spell.getManaCost() * potency(0.5F));
+                            }
+                    );
+                }
+            }
+
             //VFX
             EffectData effectData = EffectData.StaticEntity.of(CommonClass.customLocation("siphon_caster"), caster.getId(), EntityEffectExecutor.AutoRotate.LOOK)
                     .setOffset(0, 1.25, 1.5)
@@ -202,7 +211,7 @@ public class SiphonSpell extends ChanneledSpell implements RadialSpell {
                                     )
                             )
                     )*/;
-            if (harvest) {
+            if (this.harvest) {
                 effectData = EffectData.StaticEntity.of(CommonClass.customLocation("siphon_caster_harvest"), caster.getId(), EntityEffectExecutor.AutoRotate.NONE)
                         .setOffset(0, 0.1, 0)
                         .setDelay(10);
@@ -221,17 +230,15 @@ public class SiphonSpell extends ChanneledSpell implements RadialSpell {
         super.onSpellTick(context);
         LivingEntity caster = context.getCaster();
         Level level = context.getLevel();
-        boolean harvest = this.isChoice(SBSkills.HARVEST) && context.hasCatalyst(SBItems.CORRUPTED_SHARD.get());
-        String fxLocation = harvest ? "siphon_target_harvest" : "siphon_target";
+        String fxLocation = this.harvest ? "siphon_target_harvest" : "siphon_target";
 
         if (!level.isClientSide && this.tickCount % 20 == 0) {
             var targets = new HashSet<LivingEntity>();
-            if (harvest) {
+            if (this.harvest) {
                 targets.addAll(this.getAttackableEntities(5));
-            }
-            else {
+            } else {
                 Entity target = context.getTarget();
-                if (target instanceof LivingEntity livingEntity && (this.target == null || !this.target.is(livingEntity))) {
+                if (target instanceof LivingEntity livingEntity && this.canAttack(livingEntity) && (!this.canAttack(this.target) || !this.target.is(livingEntity))) {
                     if (this.target != null) {
                         this.removeSkillBuff(this.target, SBSkills.PARASITIC_LINK);
                     }
@@ -245,7 +252,8 @@ public class SiphonSpell extends ChanneledSpell implements RadialSpell {
                                 SpellEventListener.Events.CAST_SPELL,
                                 PARASITIC_LINK,
                                 castSpellEvent -> {
-                                    this.giveMana(caster, this.targetSpell.getManaCost() * potency(0.5F));
+                                    AbstractSpell spell = castSpellEvent.getSpell();
+                                    this.giveMana(caster, spell.getManaCost() * potency(0.5F));
                                 }
                         );
                     }
@@ -274,41 +282,37 @@ public class SiphonSpell extends ChanneledSpell implements RadialSpell {
             }
 
             for (LivingEntity entity : targets) {
-                    if (this.isChoice(SBSkills.SOUL_TAP)) {
-                        if (!this.consumeMana(entity, potency(1)) && context.hasSkill(SBSkills.ARCANE_FEEDBACK)) {
-                            this.hurt(entity, 1);
-                            this.addSkillBuff(
-                                    entity,
-                                    SBSkills.ARCANE_FEEDBACK,
-                                    ARCANE_FEEDBACK,
-                                    BuffCategory.HARMFUL,
-                                    SkillBuff.MOB_EFFECT,
-                                    new MobEffectInstance(SBEffects.SILENCED, 60),
-                                    60
-                            );
-                        }
-                    } else if (this.hurt(entity, 1)) {
-                        if (context.hasSkill(SBSkills.WITHERING)) {
-                            this.addSkillBuff(
-                                    entity,
-                                    SBSkills.WITHERING,
-                                    WITHERING,
-                                    BuffCategory.HARMFUL,
-                                    SkillBuff.MOB_EFFECT,
-                                    new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 1, false, false),
-                                    100
-                            );
-                        }
+                if (this.isChoice(SBSkills.SOUL_TAP)) {
+                    if (!this.consumeMana(entity, potency(1)) && context.hasSkill(SBSkills.ARCANE_FEEDBACK)) {
+                        this.hurt(entity, 1);
+                        this.addSkillBuff(
+                                entity,
+                                SBSkills.ARCANE_FEEDBACK,
+                                ARCANE_FEEDBACK,
+                                BuffCategory.HARMFUL,
+                                SkillBuff.MOB_EFFECT,
+                                new MobEffectInstance(SBEffects.SILENCED, 60),
+                                60
+                        );
                     }
-
-                    this.triggerSpellFX(EffectData.Entity.of(CommonClass.customLocation(fxLocation), entity.getId(), EntityEffectExecutor.AutoRotate.NONE)
-                            .setOffset(0, -entity.getEyeHeight() / 2, 0)
-                    );
-
+                } else if (this.hurt(entity, 1)) {
+                    if (context.hasSkill(SBSkills.WITHERING)) {
+                        this.addSkillBuff(
+                                entity,
+                                SBSkills.WITHERING,
+                                WITHERING,
+                                BuffCategory.HARMFUL,
+                                SkillBuff.MOB_EFFECT,
+                                new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 1, false, false),
+                                100
+                        );
+                    }
                 }
 
-
-
+                this.triggerSpellFX(EffectData.Entity.of(CommonClass.customLocation(fxLocation), entity.getId(), EntityEffectExecutor.AutoRotate.NONE)
+                        .setOffset(0, -entity.getEyeHeight() / 2, 0)
+                );
+            }
         }
     }
 
@@ -317,11 +321,10 @@ public class SiphonSpell extends ChanneledSpell implements RadialSpell {
         super.onSpellStop(context);
         LivingEntity caster = context.getCaster();
         if (!context.getLevel().isClientSide) {
-            this.removeSkillBuff(caster, SBSkills.SIPHON);
-            this.removeSkillBuff(caster, SBSkills.GRIM_REACH);
             this.removeSkillBuff(caster, SBSkills.IRON_MAIDEN);
 
-            if (context.hasSkill(SBSkills.PARASITIC_LINK) && this.target != null) {
+            if (this.target != null) {
+                this.removeSkillBuff(this.target, SBSkills.SIPHON);
                 this.removeSkillBuff(this.target, SBSkills.PARASITIC_LINK);
             }
         }

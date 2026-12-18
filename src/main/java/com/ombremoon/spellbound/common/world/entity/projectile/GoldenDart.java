@@ -34,9 +34,7 @@ import org.jetbrains.annotations.Nullable;
 public class GoldenDart extends VFXSpellProjectile<SmiteSpell> {
     public static final ResourceLocation LIGHT_VFX = CommonClass.customLocation("smite_golden_dart");
     public static final ResourceLocation DARK_VFX = CommonClass.customLocation("smite_golden_dart_dark");
-    private static final EntityDataAccessor<Integer> ANIMATION_TICKS = SynchedEntityData.defineId(GoldenDart.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DARK = SynchedEntityData.defineId(GoldenDart.class, EntityDataSerializers.BOOLEAN);
-    private static final int ANIMATION_DURATION = 20;
     @Nullable
     private Vec3 startPos;
     @Nullable
@@ -64,14 +62,12 @@ public class GoldenDart extends VFXSpellProjectile<SmiteSpell> {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(ANIMATION_TICKS, 0);
         builder.define(DARK, false);
     }
 
     @Override
     protected void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
-        compound.putInt("animationTicks", this.getAnimationTicks());
         compound.putShort("life", (short)this.life);
         compound.putBoolean("targetHit", this.targetHit);
     }
@@ -79,7 +75,6 @@ public class GoldenDart extends VFXSpellProjectile<SmiteSpell> {
     @Override
     protected void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        this.setAnimationTicks(compound.getInt("animationTicks"));
         this.life = compound.getShort("life");
         this.targetHit = compound.getBoolean("targetHit");
     }
@@ -221,17 +216,5 @@ public class GoldenDart extends VFXSpellProjectile<SmiteSpell> {
 
     public void setDark(boolean isDark) {
         this.entityData.set(DARK, isDark);
-    }
-
-    private int getAnimationTicks() {
-        return this.entityData.get(ANIMATION_TICKS);
-    }
-
-    private void setAnimationTicks(int ticks) {
-        this.entityData.set(ANIMATION_TICKS, ticks);
-    }
-
-    private void incrementAnimationTicks() {
-        this.setAnimationTicks(this.getAnimationTicks() + 1);
     }
 }

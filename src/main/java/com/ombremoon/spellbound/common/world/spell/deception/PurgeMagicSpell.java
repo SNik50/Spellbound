@@ -100,7 +100,6 @@ public class PurgeMagicSpell extends AnimatedSpell implements RadialSpell {
 
     @Override
     protected void onSpellStart(SpellContext context) {
-        //I hate offsets
         LivingEntity caster = context.getCaster();
         Level level = context.getLevel();
         boolean expunge = false;

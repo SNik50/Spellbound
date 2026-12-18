@@ -7,9 +7,7 @@ import com.ombremoon.spellbound.common.init.SBSpells;
 import com.ombremoon.spellbound.common.magic.SpellContext;
 import com.ombremoon.spellbound.common.magic.api.AnimatedSpell;
 import com.ombremoon.spellbound.common.magic.api.ChargeableSpell;
-import com.ombremoon.spellbound.common.magic.api.buff.BuffCategory;
-import com.ombremoon.spellbound.common.magic.api.buff.SkillBuff;
-import com.ombremoon.spellbound.common.magic.api.buff.SpellModifier;
+import com.ombremoon.spellbound.common.magic.api.buff.*;
 import com.ombremoon.spellbound.common.magic.sync.SpellDataKey;
 import com.ombremoon.spellbound.common.magic.sync.SyncedSpellData;
 import com.ombremoon.spellbound.common.world.entity.spell.ElectricOrb;
@@ -17,6 +15,7 @@ import com.ombremoon.spellbound.common.world.entity.spell.FireRing;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
@@ -29,7 +28,17 @@ public class ElectricOrbSpell extends AnimatedSpell implements ChargeableSpell {
 
     public static Builder<ElectricOrbSpell> createElectricOrbBuilder() {
         return createSimpleSpellBuilder(ElectricOrbSpell.class)
-                .duration(200);
+                .duration(400)
+                .baseDamage(4)
+                .castCondition((context, orb) -> {
+                    LivingEntity caster = context.getCaster();
+                    if (context.hasSkill(SBSkills.DISCHARGE) && context.getTarget() instanceof ElectricOrb electricOrb && electricOrb.getOwner() == caster) {
+                        electricOrb.primeOrb();
+                        return false;
+                    }
+
+                    return true;
+                });
     }
 
     public ElectricOrbSpell() {
@@ -52,13 +61,7 @@ public class ElectricOrbSpell extends AnimatedSpell implements ChargeableSpell {
         LivingEntity caster = context.getCaster();
         Level level = context.getLevel();
         if (!level.isClientSide) {
-            if (context.hasSkill(SBSkills.DISCHARGE) && context.isRecast() && context.getTarget() instanceof ElectricOrb orb && orb.getOwner() == caster) {
-                orb.primeOrb();
-                return;
-            } else {
-                this.summonEntity(context, SBEntities.ELECTRIC_ORB.get(), caster.getBoundingBox().getCenter(), this::setOrb);
-            }
-
+            this.summonEntity(context, SBEntities.ELECTRIC_ORB.get(), caster.getBoundingBox().getCenter(), this::setOrb);
             this.damage = this.getBaseDamage();
         }
     }
@@ -74,7 +77,7 @@ public class ElectricOrbSpell extends AnimatedSpell implements ChargeableSpell {
                 List<Entity> list = level.getEntities(orb, this.getInflatedBB(orb, radius));
                 for (Entity entity : list) {
                     if (entity instanceof LivingEntity livingEntity && this.canAttack(livingEntity)) {
-                        if (this.shockTick <= 0 && this.hurt(livingEntity, this.damage)) {
+                        if (this.shockTick <= 0 && this.hurt(livingEntity, this.damage * (1 + orb.getSize() * 0.1F))) {
                             if (context.hasSkill(SBSkills.CONDUCTORS_DIVIDEND)) {
                                 this.giveMana(caster, this.potency(3));
                                 this.addSkillBuff(
@@ -82,7 +85,8 @@ public class ElectricOrbSpell extends AnimatedSpell implements ChargeableSpell {
                                         SBSkills.CONDUCTORS_DIVIDEND,
                                         BuffCategory.BENEFICIAL,
                                         SkillBuff.SPELL_MODIFIER,
-                                        SpellModifier.ELECTRIC_ORB
+                                        SpellModifier.CONDUCTORS_DIVIDEND,
+                                        200
                                 );
                             }
 
@@ -97,27 +101,42 @@ public class ElectricOrbSpell extends AnimatedSpell implements ChargeableSpell {
                             && electricOrb.getHomingTarget() == null
                             && orb.getHomingTarget() == null
                             && electricOrb.tickCount >= 15
-                            && orb.tickCount >= 15) {
+                            && orb.tickCount >= 15
+                            && orb.getSize() + electricOrb.getSize() <= 3) {
                         orb.setHomingTarget(electricOrb);
                         electricOrb.setHomingTarget(orb);
                     }
                 }
 
                 if (context.hasSkill(SBSkills.RESONANCE)) {
-                    if (orb.distanceToSqr(caster) <= radius * radius) {
+                    if (orb.distanceToSqr(caster) <= radius * radius && !this.hasResonance) {
                         this.addSkillBuff(
                                 caster,
                                 SBSkills.RESONANCE,
                                 BuffCategory.BENEFICIAL,
                                 SkillBuff.SPELL_MODIFIER,
-                                SpellModifier.ELECTRIC_ORB
+                                SpellModifier.RESONANCE
                         );
                         this.hasResonance = true;
-                    } else if (this.hasResonance) {
-                        this.removeSkillBuff(caster, SBSkills.RESONANCE);
+                    } else if (orb.distanceToSqr(caster) > radius * radius && this.hasResonance) {
+                        this.reduceOrRemoveResonance(context);
                         this.hasResonance = false;
                     }
 
+                }
+
+                if (this.canHitEntity(context)) {
+                    var contactList = this.getNearbyEntities(Entity.class, orb, 0.3, entity -> (entity instanceof LivingEntity living && this.canAttack(living)) || (entity instanceof ElectricOrb electricOrb && electricOrb.getOwner() == caster && orb.getSpellId() < electricOrb.getSpellId() && orb.getSize() + electricOrb.getSize() <= 3));
+                    for (Entity entity : contactList) {
+                        if (context.hasSkill(SBSkills.ELECTRIC_ATTRACTION) && entity instanceof ElectricOrb orb1) {
+                            this.endSpell();
+                            orb1.setDeltaMovement(Vec3.ZERO);
+                            orb1.hurtMarked = true;
+                            orb1.setSize(orb1.getSize() + orb.getSize());
+                        } else if (context.hasSkill(SBSkills.SHOCK_MINE) && entity instanceof LivingEntity) {
+                            this.detonate(context);
+                        }
+                    }
                 }
             }
 
@@ -127,7 +146,7 @@ public class ElectricOrbSpell extends AnimatedSpell implements ChargeableSpell {
 
             int maxShocks = context.hasSkill(SBSkills.PROLONGED_CHARGE) ? 5 : 3;
             if (this.numShocks >= maxShocks) {
-                this.endSpell();;
+                this.endSpell();
             }
         }
     }
@@ -141,6 +160,7 @@ public class ElectricOrbSpell extends AnimatedSpell implements ChargeableSpell {
                 return;
 
             orb.discard();
+            this.reduceOrRemoveResonance(context);
         }
     }
 
@@ -153,18 +173,37 @@ public class ElectricOrbSpell extends AnimatedSpell implements ChargeableSpell {
         Level level = context.getLevel();
         ElectricOrb orb = this.getOrb(level);
         if (orb != null) {
-            List<Entity> list = level.getEntities(orb, this.getInflatedBB(orb, this.getDetectionRadius(context)));
+//            List<Entity> list = level.getEntities(orb, this.getInflatedBB(orb, this.getDetectionRadius(context)));
+            List<Entity> list = this.getNearbyEntities(Entity.class, orb, this.getDetectionRadius(context), entity -> entity instanceof LivingEntity living && this.canAttack(living) || entity instanceof ElectricOrb electricOrb && electricOrb.getOwner() == orb.getOwner());
             for (Entity entity : list) {
-                if (entity instanceof LivingEntity living && this.canAttack(living)) {
-                    this.hurt(living, this.damage * 0.25F);
+                if (entity instanceof LivingEntity living/* && this.canAttack(living)*/) {
+                    this.hurt(living, this.damage * 1.25F * (1 + orb.getSize() * 0.1F));
                 }
 
-                if (context.hasSkill(SBSkills.CHAIN_ARC) && entity instanceof ElectricOrb electricOrb && electricOrb.getOwner() == orb.getOwner()) {
+                if (context.hasSkill(SBSkills.CHAIN_ARC) && entity instanceof ElectricOrb electricOrb/* && electricOrb.getOwner() == orb.getOwner()*/) {
                     electricOrb.primeOrb();
                 }
             }
 
             this.endSpell();
+        }
+    }
+
+    public boolean canHitEntity(SpellContext context) {
+        return context.hasSkill(SBSkills.SHOCK_MINE) || context.hasSkill(SBSkills.ELECTRIC_ATTRACTION);
+    }
+
+    private void reduceOrRemoveResonance(SpellContext context) {
+        LivingEntity caster = context.getCaster();
+        var handler = context.getSpellHandler();
+        var optional = handler.getSkillBuff(SBSkills.RESONANCE.value());
+        if (optional.isPresent() && optional.get().object() instanceof SpellModifier modifier) {
+            var skills = context.getSkills();
+            if (skills.decrementModifierStacks(modifier)) {
+                return;
+            }
+
+            this.removeSkillBuff(caster, SBSkills.RESONANCE);
         }
     }
 

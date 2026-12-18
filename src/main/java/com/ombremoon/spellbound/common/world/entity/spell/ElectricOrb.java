@@ -3,34 +3,26 @@ package com.ombremoon.spellbound.common.world.entity.spell;
 import com.ombremoon.spellbound.client.photon.EffectBuilder;
 import com.ombremoon.spellbound.common.init.SBSkills;
 import com.ombremoon.spellbound.common.magic.SpellContext;
-import com.ombremoon.spellbound.common.magic.api.buff.BuffCategory;
-import com.ombremoon.spellbound.common.magic.api.buff.SkillBuff;
-import com.ombremoon.spellbound.common.magic.api.buff.SpellModifier;
 import com.ombremoon.spellbound.common.world.entity.VFXSpellProjectile;
-import com.ombremoon.spellbound.common.world.spell.divine.SmiteSpell;
 import com.ombremoon.spellbound.common.world.spell.ruin.shock.ElectricOrbSpell;
-import com.ombremoon.spellbound.util.math.SplineController;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.EntityTypeTags;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.tslat.smartbrainlib.util.RandomUtil;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.List;
-
 public class ElectricOrb extends VFXSpellProjectile<ElectricOrbSpell> {
-    private static final EntityDataAccessor<Integer> ANIMATION_TICKS = SynchedEntityData.defineId(ElectricOrb.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> SIZE = SynchedEntityData.defineId(ElectricOrb.class, EntityDataSerializers.INT);
     @Nullable
     private Vec3 startPos;
     @Nullable
@@ -55,19 +47,19 @@ public class ElectricOrb extends VFXSpellProjectile<ElectricOrbSpell> {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(ANIMATION_TICKS, 0);
+        builder.define(SIZE, 1);
     }
 
     @Override
     protected void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
-        compound.putInt("animationTicks", this.getAnimationTicks());
+        compound.putInt("size", this.getAnimationTicks());
     }
 
     @Override
     protected void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        this.setAnimationTicks(compound.getInt("animationTicks"));
+        this.setAnimationTicks(compound.getInt("size"));
     }
 
     @Override
@@ -85,43 +77,44 @@ public class ElectricOrb extends VFXSpellProjectile<ElectricOrbSpell> {
         if (spell != null) {
             SpellContext context = spell.getContext();
             if (context.hasSkill(SBSkills.FLOWING_CURRENT) && this.getAnimationTicks() >= 15 && this.getHomingTarget() == null) {
+                this.setDeltaMovement(Vec3.ZERO);
                 this.findTarget(spell);
             }
         }
 
         super.tick();
 
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide && spell != null) {
+            SpellContext context = spell.getContext();
             if (this.primeTick > 0) {
                 this.primeTick--;
-            } else if (this.isPrimed && spell != null) {
-                spell.detonate(spell.getContext());
+            } else if (this.isPrimed) {
+                spell.detonate(context);
             }
         }
     }
 
     @Override
-    public boolean canBeCollidedWith() {
-        return super.canBeCollidedWith();
+    protected void onHitBlock(BlockHitResult result) {
+        super.onHitBlock(result);
+        ElectricOrbSpell spell = this.getOrCreateSpell();
+        if (!this.level().isClientSide && spell != null) {
+            SpellContext context = spell.getContext();
+            spell.detonate(context);
+        }
     }
 
     @Override
-    protected void onHitEntity(EntityHitResult result) {
-        Entity target = result.getEntity();
-        if (!this.level().isClientSide) {
-            ElectricOrbSpell orb = this.getOrCreateSpell();
-            if (orb != null) {
-                SpellContext context = orb.getContext();
-                if (context.hasSkill(SBSkills.SHOCK_MINE) && target instanceof LivingEntity livingentity && orb.canAttack(livingentity)) {
-                    orb.detonate(context);
-                }
+    public EntityDimensions getDimensions(Pose pose) {
+        EntityDimensions dimensions = super.getDimensions(pose);
+        return dimensions.scale(1 + 0.5F * this.getSize());
+    }
 
-                if (context.hasSkill(SBSkills.ELECTRIC_ATTRACTION) && target instanceof ElectricOrb electricOrb && electricOrb.getOwner() == this.getOwner() && this.getSpellId() < electricOrb.getSpellId()) {
-                    orb.detonate(context);
-                    electricOrb.setDeltaMovement(Vec3.ZERO);
-                    electricOrb.hurtMarked = true;
-                }
-            }
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (SIZE.equals(key)) {
+            this.refreshDimensions();
         }
     }
 
@@ -132,7 +125,7 @@ public class ElectricOrb extends VFXSpellProjectile<ElectricOrbSpell> {
 
     @Override
     protected float getHomingSpeed() {
-        return 0.1F;
+        return 0.05F;
     }
 
     @Override
@@ -155,7 +148,13 @@ public class ElectricOrb extends VFXSpellProjectile<ElectricOrbSpell> {
             this.startPos = owner.getBoundingBox().getCenter();
             float yaw = owner.getYRot() * Mth.DEG_TO_RAD;
             Vec3 horizontalForward = new Vec3(-Mth.sin(yaw), 0, Mth.cos(yaw));
-            this.targetPos = this.startPos.add(horizontalForward.scale(2.0));
+            float charges = 0;
+            ElectricOrbSpell spell = this.getOrCreateSpell();
+            if (spell != null) {
+                charges = spell.getCharges();
+            }
+
+            this.targetPos = this.startPos.add(horizontalForward.scale(2.0 * (1 + charges)));
         }
     }
 
@@ -176,15 +175,11 @@ public class ElectricOrb extends VFXSpellProjectile<ElectricOrbSpell> {
         this.primeTick = 10;
     }
 
-    private int getAnimationTicks() {
-        return this.entityData.get(ANIMATION_TICKS);
+    public int getSize() {
+        return this.entityData.get(SIZE);
     }
 
-    private void setAnimationTicks(int ticks) {
-        this.entityData.set(ANIMATION_TICKS, ticks);
-    }
-
-    private void incrementAnimationTicks() {
-        this.setAnimationTicks(this.getAnimationTicks() + 1);
+    public void setSize(int size) {
+        this.entityData.set(SIZE, size);
     }
 }
