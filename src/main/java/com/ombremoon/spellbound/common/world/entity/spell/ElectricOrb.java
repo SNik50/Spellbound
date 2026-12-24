@@ -1,6 +1,8 @@
 package com.ombremoon.spellbound.common.world.entity.spell;
 
+import com.lowdragmc.photon.client.fx.EntityEffectExecutor;
 import com.ombremoon.spellbound.client.photon.EffectBuilder;
+import com.ombremoon.spellbound.client.photon.effects.FireballEffect;
 import com.ombremoon.spellbound.common.init.SBSkills;
 import com.ombremoon.spellbound.common.magic.SpellContext;
 import com.ombremoon.spellbound.common.world.entity.VFXSpellProjectile;
@@ -36,12 +38,13 @@ public class ElectricOrb extends VFXSpellProjectile<ElectricOrbSpell> {
 
     @Override
     protected EffectBuilder<?> getEffect() {
-        return null;
+        //double size = #is choice expanding field > everything but cubes
+        return EffectBuilder.Entity.of(VFX, this.getId(), EntityEffectExecutor.AutoRotate.NONE);
     }
 
     @Override
     protected ResourceLocation getEffectLocation() {
-        return null;
+        return VFX;
     }
 
     @Override
