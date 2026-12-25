@@ -31,7 +31,7 @@ public class ElectricOrbSpell extends AnimatedSpell implements ChargeableSpell {
 
     public static Builder<ElectricOrbSpell> createElectricOrbBuilder() {
         return createSimpleSpellBuilder(ElectricOrbSpell.class)
-                .duration(400)
+                .duration(300)
                 .baseDamage(4)
                 .castCondition((context, orb) -> {
                     LivingEntity caster = context.getCaster();
@@ -170,24 +170,23 @@ public class ElectricOrbSpell extends AnimatedSpell implements ChargeableSpell {
 
     @Override
     protected int getDuration(SpellContext context) {
-        return context.hasSkill(SBSkills.PROLONGED_CHARGE) ? 300 : super.getDuration(context);
+        return context.hasSkill(SBSkills.PROLONGED_CHARGE) ? 400 : super.getDuration(context);
     }
 
     public void detonate(SpellContext context) {
         Level level = context.getLevel();
         ElectricOrb orb = this.getOrb(level);
         if (orb != null) {
-//            List<Entity> list = level.getEntities(orb, this.getInflatedBB(orb, this.getDetectionRadius(context)));
             List<Entity> list = this.getNearbyEntities(Entity.class, orb, this.getDetectionRadius(context), entity -> entity instanceof LivingEntity living && this.canAttack(living) || entity instanceof ElectricOrb electricOrb && electricOrb.getOwner() == orb.getOwner());
             for (Entity entity : list) {
-                if (entity instanceof LivingEntity living/* && this.canAttack(living)*/) {
+                if (entity instanceof LivingEntity living) {
                     this.hurt(living, this.damage * 1.25F * (1 + orb.getSize() * 0.1F));
                 }
 
-                if (context.hasSkill(SBSkills.CHAIN_ARC) && entity instanceof ElectricOrb electricOrb/* && electricOrb.getOwner() == orb.getOwner()*/) {
-                    this.triggerSpellFX(EffectData.Entity.of(CommonClass.customLocation("stormstrike_impact"), entity.getId(), EntityEffectExecutor.AutoRotate.NONE)
-                            .setOffset(0, 0.1, 0).setScale(1.5,1.5,1.5));
+                if (context.hasSkill(SBSkills.CHAIN_ARC) && entity instanceof ElectricOrb electricOrb) {
                     electricOrb.primeOrb();
+                    this.triggerSpellFX(EffectData.Entity.of(CommonClass.customLocation("stormstrike_impact"), electricOrb.getId(), EntityEffectExecutor.AutoRotate.NONE)
+                            .setOffset(0, 0.1, 0).setScale(1.5,1.5,1.5));
                 }
             }
 

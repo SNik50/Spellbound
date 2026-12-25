@@ -205,6 +205,7 @@ public class SpellHandler implements INBTSerializable<CompoundTag>, Loggable {
 
         if (this.caster instanceof Player) {
             this.attacker.tick();
+//            log(this.skillBuffs);
         }
     }
 
@@ -598,6 +599,10 @@ public class SpellHandler implements INBTSerializable<CompoundTag>, Loggable {
         return this.skillBuffs.keySet().stream().filter(skillBuff -> skillBuff.isSkill(skill)).findAny();
     }
 
+    public List<SkillBuff<?>> getSkillBuffs(ResourceLocation skill) {
+        return this.skillBuffs.keySet().stream().filter(skillBuff -> skillBuff.id().equals(skill)).toList();
+    }
+
     public Optional<SkillBuff<?>> getSkillBuff(ResourceLocation skill) {
         return this.skillBuffs.keySet().stream().filter(skillBuff -> skillBuff.id().equals(skill)).findAny();
     }
@@ -630,7 +635,7 @@ public class SpellHandler implements INBTSerializable<CompoundTag>, Loggable {
     }
 
     public boolean isInvisible() {
-        return !this.caster.hasEffect(MobEffects.INVISIBILITY) && !caster.hasEffect(SBEffects.MAGI_INVISIBILITY);
+        return this.caster.hasEffect(MobEffects.INVISIBILITY) || this.caster.hasEffect(SBEffects.MAGI_INVISIBILITY);
     }
 
     public void applyFearEffect(LivingEntity target, Vec3 source, int ticks) {

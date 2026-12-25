@@ -1,7 +1,5 @@
 package com.ombremoon.spellbound.common.world.spell.ruin.fire;
 
-import com.lowdragmc.photon.client.fx.EntityEffectExecutor;
-import com.ombremoon.spellbound.client.photon.converter.EffectData;
 import com.ombremoon.spellbound.common.DamageInstance;
 import com.ombremoon.spellbound.common.init.*;
 import com.ombremoon.spellbound.common.magic.SpellContext;
@@ -28,7 +26,6 @@ public class FireRingSpell extends AnimatedSpell implements RadialSpell {
     public static final ResourceLocation VOLCANIC_RIPOSTE = CommonClass.customLocation("volcanic_riposte");
     private static final SpellDataKey<Integer> RING_ID = SyncedSpellData.registerDataKey(FireRingSpell.class, SBDataTypes.INT.get());
     private Vec3 ringCenter;
-    private boolean hasShard;
 
     public static Builder<FireRingSpell> createFireRingBuilder() {
         return createSimpleSpellBuilder(FireRingSpell.class)
@@ -74,12 +71,10 @@ public class FireRingSpell extends AnimatedSpell implements RadialSpell {
 
 
                 this.setRing(ring);
+                ring.captureEntities(this, ring.getBoundingBox());
             });
 
-            if (context.useCatalyst(SBItems.SMOLDERING_SHARD.get())) {
-                this.hasShard = true;
-            }
-
+            context.useCatalyst(SBItems.SMOLDERING_SHARD.get(), this);
             level.playSound(null, BlockPos.containing(this.ringCenter), SoundEvents.FIRECHARGE_USE,
                     SoundSource.PLAYERS, 0.6F, 0.6F);
         }
@@ -114,7 +109,7 @@ public class FireRingSpell extends AnimatedSpell implements RadialSpell {
         if (!level.isClientSide) {
             if (this.isCaster(entity) && context.hasSkillReady(SBSkills.REKINDLED_FLAMES)) {
                 this.setRemainingTicks(this.getDuration());
-                this.addCooldown(SBSkills.REKINDLED_FLAMES.value(), 400);
+                this.addCooldown(SBSkills.REKINDLED_FLAMES.value(), this.getRemainingTime());
             }
 
             if (this.isAllied(entity)) {
@@ -126,7 +121,7 @@ public class FireRingSpell extends AnimatedSpell implements RadialSpell {
                         SpellModifier.FIRE_RING
                 );
 
-                if (this.hasShard && context.hasSkill(SBSkills.VOLCANIC_RIPOSTE)) {
+                if (this.hasShard() && context.hasSkill(SBSkills.VOLCANIC_RIPOSTE)) {
                     this.addEventBuff(
                             entity,
                             SBSkills.VOLCANIC_RIPOSTE,
@@ -146,6 +141,7 @@ public class FireRingSpell extends AnimatedSpell implements RadialSpell {
                     );
                 }
             } else if (this.canAttack(entity)) {
+                this.hurt(entity);
                 if (context.hasSkill(SBSkills.SEARING_CRUCIBLE)) {
                     this.addSkillBuff(
                             entity,
@@ -166,6 +162,7 @@ public class FireRingSpell extends AnimatedSpell implements RadialSpell {
                 this.removeSkillBuff(entity, SBSkills.FIRE_RING);
                 this.removeSkillBuff(entity, SBSkills.VOLCANIC_RIPOSTE);
             } else if (this.canAttack(entity)) {
+                this.hurt(entity);
                 this.removeSkillBuff(entity, SBSkills.SEARING_CRUCIBLE);
             }
         }

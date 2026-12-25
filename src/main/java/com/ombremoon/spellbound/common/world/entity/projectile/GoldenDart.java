@@ -11,6 +11,7 @@ import com.ombremoon.spellbound.common.magic.api.buff.SkillBuff;
 import com.ombremoon.spellbound.common.world.entity.VFXSpellProjectile;
 import com.ombremoon.spellbound.common.world.spell.divine.SmiteSpell;
 import com.ombremoon.spellbound.main.CommonClass;
+import com.ombremoon.spellbound.util.EntityUtil;
 import com.ombremoon.spellbound.util.SpellUtil;
 import com.ombremoon.spellbound.util.math.SplineController;
 import net.minecraft.nbt.CompoundTag;
@@ -101,7 +102,7 @@ public class GoldenDart extends VFXSpellProjectile<SmiteSpell> {
     }
 
     private void findTarget(SmiteSpell spell) {
-        var list = spell.getAttackableEntities(this.getSummoner(), 5, living -> spell.isChoice(SBSkills.BLACK_BLADE) || living.getType().is(EntityTypeTags.UNDEAD));
+        var list = spell.getAttackableEntities(this.getSummoner(), 5, living -> spell.isChoice(SBSkills.BLACK_BLADE) || EntityUtil.isDivineAttackable(living));
         if (!list.isEmpty()) {
             LivingEntity target = list.get(this.random.nextInt(list.size()));
             this.setHomingTarget(target);
@@ -149,7 +150,7 @@ public class GoldenDart extends VFXSpellProjectile<SmiteSpell> {
                 } else {
                     if (smiteSpell.isChoice(SBSkills.BLACK_BLADE) && this.hurtTarget(livingentity, smiteSpell, context)) {
                         smiteSpell.addBlackBladeDebuff(livingentity);
-                    } else if (livingentity.getType().is(EntityTypeTags.UNDEAD)) {
+                    } else if (EntityUtil.isDivineAttackable(livingentity)) {
                         this.hurtTarget(livingentity, smiteSpell, context);
                     }
                 }

@@ -59,6 +59,9 @@ public record SpellModifier(ResourceLocation id, ModifierType modifierType, BiPr
     public static final SpellModifier POISON_ESSENCE = registerModifier("poison_essence", ModifierType.POTENCY, (spell, target) -> spell == SBSpells.WILD_MUSHROOM.get(), 0.25F);
     public static final SpellModifier ARCANE_SURGE = registerModifier("arcane_surge", ModifierType.POTENCY, (spellType, target) -> spellType.getIdentifiablePath() == SpellPath.DIVINE, 0.15F);
     public static final SpellModifier REPRISAL = registerModifier("reprisal", ModifierType.POTENCY, (spellType, target) -> spellType.getIdentifiablePath() == SpellPath.DIVINE, 0.5F);
+    public static final SpellModifier SACRED_GROUND_POTENCY = registerModifier("sacred_ground_potency", ModifierType.POTENCY, (spellType, target) -> spellType.getIdentifiablePath() == SpellPath.DIVINE, 0.25F);
+    public static final SpellModifier SACRED_GROUND_MANA = registerModifier("sacred_ground_mana", ModifierType.MANA, (spellType, target) -> spellType.getIdentifiablePath() == SpellPath.DIVINE, -0.2F);
+    public static final SpellModifier STRENGTH_FROM_WITHIN = registerModifier("strength_from_within", ModifierType.POTENCY, (spellType, target) -> spellType.getIdentifiablePath() == SpellPath.DIVINE, 0.5F);
     public static final SpellModifier RESIDUAL_DISRUPTION = registerModifier("residual_disruption", ModifierType.CAST_CHANCE, (spell, target) -> true, -0.5F);
     public static final SpellModifier SUPERCHARGE = registerModifier("supercharge", ModifierType.POTENCY, (spell, target) -> spell.getIdentifiablePath() == SpellPath.SHOCK, 0.5F, 3);
     public static final SpellModifier SYNTHESIS = registerModifier("synthesis", ModifierType.MANA, (spell, target) -> spell == SBSpells.WILD_MUSHROOM.get(), -1.0F);

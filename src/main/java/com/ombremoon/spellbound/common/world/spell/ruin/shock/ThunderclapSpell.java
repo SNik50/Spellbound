@@ -29,7 +29,6 @@ import java.util.List;
 public class ThunderclapSpell extends AnimatedSpell implements ChargeableSpell {
     public static final ResourceLocation POWERED_BOOTS_SPEED = CommonClass.customLocation("powered_boots_speed");
     public static final ResourceLocation POWERED_BOOTS_POTENCY = CommonClass.customLocation("powered_boots_potency");
-    private static final SpellDataKey<Boolean> HAS_SHARD = SyncedSpellData.registerDataKey(ThunderclapSpell.class, SBDataTypes.BOOLEAN.get());
     private final List<Vec3> chainLocations = new ArrayList<>();
     private Vec3 dashLocation;
     private float damage;
@@ -53,10 +52,9 @@ public class ThunderclapSpell extends AnimatedSpell implements ChargeableSpell {
                         range += thunderclapSpell.getCharges() * 3.3F;
 
                     Vec3 vec3 = null;
-                    if (context.hasSkill(SBSkills.CHAIN_LIGHTNING) && context.useCatalyst(SBItems.STORM_SHARD.get())) {
+                    if (context.hasSkill(SBSkills.CHAIN_LIGHTNING) && context.useCatalyst(SBItems.STORM_SHARD.get(), thunderclapSpell)) {
                         var list = thunderclapSpell.getAttackableEntities(range);
                         if (!list.isEmpty()) {
-                            thunderclapSpell.spellData.set(HAS_SHARD, true);
                             for (int i = 0; i < Math.min(list.size(), 3); i++) {
                                 LivingEntity chainTarget = list.get(i);
                                 Vec3 chainPos = thunderclapSpell.findTeleportLocation(level, caster, chainTarget);
@@ -88,12 +86,6 @@ public class ThunderclapSpell extends AnimatedSpell implements ChargeableSpell {
     @Override
     public void registerSkillTooltips() {
 
-    }
-
-    @Override
-    protected void defineSpellData(SyncedSpellData.Builder builder) {
-        super.defineSpellData(builder);
-        builder.define(HAS_SHARD, false);
     }
 
     @Override
@@ -158,7 +150,7 @@ public class ThunderclapSpell extends AnimatedSpell implements ChargeableSpell {
     protected void onSpellTick(SpellContext context) {
         LivingEntity caster = context.getCaster();
         Level level = context.getLevel();
-        if (!level.isClientSide && this.spellData.get(HAS_SHARD)) {
+        if (!level.isClientSide && this.hasShard()) {
             if (this.chainTicks > 0) {
                 this.chainTicks--;
             } else {
@@ -219,7 +211,6 @@ public class ThunderclapSpell extends AnimatedSpell implements ChargeableSpell {
                     this.damage *= 1.25F;
                 }
 
-                log(this.damage);
                 this.hurt(target, this.damage);
             }
         }
@@ -232,7 +223,7 @@ public class ThunderclapSpell extends AnimatedSpell implements ChargeableSpell {
 
     @Override
     protected int getDuration(SpellContext context) {
-        return this.spellData.get(HAS_SHARD) ? 60 : super.getDuration(context);
+        return this.hasShard() ? 60 : super.getDuration(context);
     }
 
     @Override

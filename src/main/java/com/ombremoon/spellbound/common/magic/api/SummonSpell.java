@@ -104,7 +104,7 @@ public abstract class SummonSpell extends AnimatedSpell {
     }
 
     protected void onMobSummoned(LivingEntity entity, SpellContext context) {
-        if (entity instanceof PathfinderMob mob && (entity instanceof ISpellEntity<?>)) {
+        if (entity instanceof PathfinderMob mob) {
             mob.goalSelector.addGoal(1, new FollowSummonerGoal(mob, 1.0, 10.0F, 2.0F));
             mob.targetSelector.addGoal(1, new HurtSummonerGoal(mob));
             mob.targetSelector.addGoal(1, new SummonerAttackGoal(mob));

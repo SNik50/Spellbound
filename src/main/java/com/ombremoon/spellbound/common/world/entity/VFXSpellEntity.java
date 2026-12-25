@@ -43,7 +43,7 @@ public abstract class VFXSpellEntity<T extends AbstractSpell> extends SpellEntit
 
     @Override
     public void onClientRemoval() {
-        this.removeFX(this.getEffectLocation());
+        this.removeFX(this.getEffectLocation(), true);
     }
 
     @Override

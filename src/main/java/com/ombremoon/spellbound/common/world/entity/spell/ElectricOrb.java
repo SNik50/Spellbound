@@ -2,28 +2,26 @@ package com.ombremoon.spellbound.common.world.entity.spell;
 
 import com.lowdragmc.photon.client.fx.EntityEffectExecutor;
 import com.ombremoon.spellbound.client.photon.EffectBuilder;
-import com.ombremoon.spellbound.client.photon.effects.FireballEffect;
 import com.ombremoon.spellbound.common.init.SBSkills;
 import com.ombremoon.spellbound.common.magic.SpellContext;
 import com.ombremoon.spellbound.common.world.entity.VFXSpellProjectile;
 import com.ombremoon.spellbound.common.world.spell.ruin.shock.ElectricOrbSpell;
+import com.ombremoon.spellbound.main.CommonClass;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 public class ElectricOrb extends VFXSpellProjectile<ElectricOrbSpell> {
+    public static final ResourceLocation VFX = CommonClass.customLocation("electric_orb");
     private static final EntityDataAccessor<Integer> SIZE = SynchedEntityData.defineId(ElectricOrb.class, EntityDataSerializers.INT);
     @Nullable
     private Vec3 startPos;
@@ -38,7 +36,6 @@ public class ElectricOrb extends VFXSpellProjectile<ElectricOrbSpell> {
 
     @Override
     protected EffectBuilder<?> getEffect() {
-        //double size = #is choice expanding field > everything but cubes
         return EffectBuilder.Entity.of(VFX, this.getId(), EntityEffectExecutor.AutoRotate.NONE);
     }
 
@@ -149,15 +146,14 @@ public class ElectricOrb extends VFXSpellProjectile<ElectricOrbSpell> {
         Entity owner = this.getSummoner();
         if (owner != null) {
             this.startPos = owner.getBoundingBox().getCenter();
-            float yaw = owner.getYRot() * Mth.DEG_TO_RAD;
-            Vec3 horizontalForward = new Vec3(-Mth.sin(yaw), 0, Mth.cos(yaw));
+            Vec3 vec3 = owner.getLookAngle().normalize();
             float charges = 0;
             ElectricOrbSpell spell = this.getOrCreateSpell();
             if (spell != null) {
                 charges = spell.getCharges();
             }
 
-            this.targetPos = this.startPos.add(horizontalForward.scale(2.0 * (1 + charges)));
+            this.targetPos = this.startPos.add(vec3.scale(2.0 * (1 + charges)));
         }
     }
 

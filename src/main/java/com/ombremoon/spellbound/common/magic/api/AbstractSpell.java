@@ -97,7 +97,9 @@ public abstract class AbstractSpell implements GeoAnimatable, SpellDataHolder, F
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     public static final DataTicket<AbstractSpell> DATA_TICKET = new DataTicket<>("abstract_spell", AbstractSpell.class);
+    protected static final SpellDataKey<Byte> SHARED_SPELL_FLAGS = SyncedSpellData.registerDataKey(AbstractSpell.class, SBDataTypes.BYTE.get());
     protected static final SpellDataKey<BlockPos> CAST_POS = SyncedSpellData.registerDataKey(AbstractSpell.class, SBDataTypes.BLOCK_POS.get());
+    protected static final int FLAG_HAS_SHARD = 0;
     protected static final float SPELL_LEVEL_DAMAGE_MODIFIER = 0.25F;
     protected static final float PATH_LEVEL_DAMAGE_MODIFIER = 0.5F;
     protected static final float PATH_MANA_MODIFIER = 0.3F;
@@ -169,12 +171,13 @@ public abstract class AbstractSpell implements GeoAnimatable, SpellDataHolder, F
         this.castType = builder.castType;
         this.castSound = builder.castSound;
         this.fullRecast = builder.fullRecast;
-        this.resetDuration = (Predicate<SpellContext>) builder.resetDuration;
+        this.resetDuration = builder.resetDuration;
         this.skipEndOnRecast = (BiPredicate<SpellContext, AbstractSpell>) builder.skipEndOnRecast;
         this.spellLayer = (BiFunction<SpellContext, AbstractSpell, ResourceLocation>) builder.spellLayer;
         this.negativeScaling = (BiPredicate<SpellContext, AbstractSpell>) builder.negativeScaling;
         this.updateInterval = builder.updateInterval;
         SyncedSpellData.Builder dataBuilder = new SyncedSpellData.Builder(this);
+        dataBuilder.define(SHARED_SPELL_FLAGS, (byte) 0);
         dataBuilder.define(CAST_POS, BlockPos.ZERO);
         this.defineSpellData(dataBuilder);
         this.spellData = dataBuilder.build();
@@ -453,8 +456,12 @@ public abstract class AbstractSpell implements GeoAnimatable, SpellDataHolder, F
         return this.context.getSkills().getSpellLevel(this.spellType);
     }
 
-    public int getSpellNumberCap() {
-        return this.context.getSpellLevel() + 1;
+    protected int getSpellNumberCap() {
+        return this.getSpellNumberCap(this.context);
+    }
+
+    public int getSpellNumberCap(SpellContext context) {
+        return context.getSpellLevel() + 1;
     }
 
     /**
@@ -471,6 +478,27 @@ public abstract class AbstractSpell implements GeoAnimatable, SpellDataHolder, F
      */
     public SyncedSpellData getSpellData() {
         return this.spellData;
+    }
+
+    protected boolean getSharedFlag(int flag) {
+        return (this.spellData.get(SHARED_SPELL_FLAGS) & 1 << flag) != 0;
+    }
+
+    protected void setSharedFlag(int flag, boolean set) {
+        byte b0 = this.spellData.get(SHARED_SPELL_FLAGS);
+        if (set) {
+            this.spellData.set(SHARED_SPELL_FLAGS, (byte)(b0 | 1 << flag));
+        } else {
+            this.spellData.set(SHARED_SPELL_FLAGS, (byte)(b0 & ~(1 << flag)));
+        }
+    }
+
+    public void setHasShard(boolean shard) {
+        this.setSharedFlag(FLAG_HAS_SHARD, shard);
+    }
+
+    public boolean hasShard() {
+        return this.getSharedFlag(FLAG_HAS_SHARD);
     }
 
     /**
@@ -526,8 +554,6 @@ public abstract class AbstractSpell implements GeoAnimatable, SpellDataHolder, F
         if (!this.level.isClientSide) {
             if (this.spellData.isDirty() || this.tickCount != 0 && this.tickCount % this.updateInterval == 0)
                 this.sendDirtySpellData();
-        } else {
-//            this.handleFXRemoval();
         }
     }
 
@@ -1152,6 +1178,10 @@ public abstract class AbstractSpell implements GeoAnimatable, SpellDataHolder, F
         this.removeSkillBuff(livingEntity, skill.value());
     }
 
+    public void removeSkillBuff(LivingEntity livingEntity, Holder<Skill> skill, int iterations) {
+        this.removeSkillBuff(livingEntity, skill.value(), iterations);
+    }
+
     public void removeSkillBuff(LivingEntity livingEntity, SkillProvider skill) {
         var handler = SpellUtil.getSpellHandler(livingEntity);
         var buffs = handler.getBuffs().stream().filter(skillBuff -> skillBuff.isSkill(skill)).toList();
@@ -1164,7 +1194,7 @@ public abstract class AbstractSpell implements GeoAnimatable, SpellDataHolder, F
         this.removeSkillBuff(livingEntity, skill, buffs.size());
     }
 
-    private void removeSkillBuff(LivingEntity livingEntity, SkillProvider skill, int iterations) {
+    protected void removeSkillBuff(LivingEntity livingEntity, SkillProvider skill, int iterations) {
         if (livingEntity.level().isClientSide)
             return;
 

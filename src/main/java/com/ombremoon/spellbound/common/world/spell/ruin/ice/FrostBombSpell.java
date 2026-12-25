@@ -45,9 +45,9 @@ public class FrostBombSpell extends AnimatedSpell {
                 .fullRecast(context -> context.isChoice(SBSkills.ICE_FLOW))
                 .castCondition((context, frostBombSpell) -> {
                     Level level = context.getLevel();
-                    if (context.isChoice(SBSkills.ICE_FLOW)) {
+                    if (context.isChoice(SBSkills.ICE_FLOW) && context.useCatalyst(SBItems.FROZEN_SHARD.get())) {
                         var list = frostBombSpell.getAttackableEntities(5);
-                        if (!list.isEmpty() && context.useCatalyst(SBItems.FROZEN_SHARD.get())) {
+                        if (!list.isEmpty()) {
                             frostBombSpell.targets.addAll(list);
                             return true;
                         }

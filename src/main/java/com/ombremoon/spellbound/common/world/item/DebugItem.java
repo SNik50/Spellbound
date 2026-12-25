@@ -6,12 +6,16 @@ import com.ombremoon.spellbound.common.magic.SpellHandler;
 import com.ombremoon.spellbound.common.magic.acquisition.deception.PuzzleDungeonData;
 import com.ombremoon.spellbound.common.magic.api.Imbuement;
 import com.ombremoon.spellbound.common.magic.api.buff.BuffCategory;
+import com.ombremoon.spellbound.common.magic.api.buff.ModifierData;
+import com.ombremoon.spellbound.common.magic.api.buff.SkillBuff;
+import com.ombremoon.spellbound.common.magic.api.buff.SpellModifier;
 import com.ombremoon.spellbound.common.magic.effects.EffectHolder;
 import com.ombremoon.spellbound.common.magic.effects.TickProvider;
 import com.ombremoon.spellbound.common.magic.effects.types.DamageEntity;
 import com.ombremoon.spellbound.common.magic.skills.SkillHolder;
 import com.ombremoon.spellbound.common.world.entity.projectile.MushroomProjectile;
 import com.ombremoon.spellbound.common.world.entity.spell.CursedRune;
+import com.ombremoon.spellbound.common.world.spell.divine.SacredGroundSpell;
 import com.ombremoon.spellbound.common.world.spell.ruin.shock.StormRiftSpell;
 import com.ombremoon.spellbound.common.world.spell.transfiguration.StrideSpell;
 import com.ombremoon.spellbound.main.CommonClass;
@@ -31,8 +35,12 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.MerchantMenu;
@@ -98,8 +106,35 @@ public class DebugItem extends Item implements Loggable {
     }
 
     private void ombreDebug(Level level, Player player, InteractionHand usedHand, SpellHandler spellHandler, SkillHolder skillHolder) {
-        EffectManager effects = SpellUtil.getSpellEffects(player);
-        log(effects.getJudgement());
+        SacredGroundSpell spell = SBSpells.SACRED_GROUND.get().createSpellWithData(player);
+        if (player.isCrouching()) {
+            spell.addSkillBuff(
+                    player,
+                    SBSkills.SACRED_GROUND,
+                    BuffCategory.BENEFICIAL,
+                    SkillBuff.SPELL_MODIFIER,
+                    SpellModifier.SACRED_GROUND_POTENCY,
+                    100
+            );
+            spell.addSkillBuff(
+                    player,
+                    SBSkills.SACRED_GROUND,
+                    BuffCategory.BENEFICIAL,
+                    SkillBuff.SPELL_MODIFIER,
+                    SpellModifier.SACRED_GROUND_MANA,
+                    100
+            );
+        } else {
+            spell.addSkillBuff(
+                    player,
+                    SBSkills.REPRISAL,
+                    BuffCategory.BENEFICIAL,
+                    SkillBuff.MOB_EFFECT,
+                    new MobEffectInstance(SBEffects.MAGI_INVISIBILITY, 100, 2),
+                    100
+            );
+//            spell.removeSkillBuff(player, SBSkills.SACRED_GROUND);
+        }
     }
 
     private void duckDebug(Level level, Player player, InteractionHand hand, SpellHandler spellHandler, SkillHolder skillHolder) {

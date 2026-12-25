@@ -40,15 +40,13 @@ public class SiphonSpell extends ChanneledSpell implements RadialSpell {
     private static final ResourceLocation ARCANE_FEEDBACK = CommonClass.customLocation("arcane_feedback");
     private static final ResourceLocation IRON_MAIDEN = CommonClass.customLocation("iron_maiden");
     private LivingEntity target;
-    private boolean harvest;
     private int endTick;
     private int overhealStacks;
 
     private static Builder<SiphonSpell> createSiphonBuilder() {
         return createChannelledSpellBuilder(SiphonSpell.class)
                 .castCondition((context, spell) -> {
-                    if ((spell.isChoice(SBSkills.HARVEST) && context.useCatalyst(SBItems.CORRUPTED_SHARD.get()))) {
-                        spell.harvest = true;
+                    if ((spell.isChoice(SBSkills.HARVEST) && context.useCatalyst(SBItems.CORRUPTED_SHARD.get(), spell))) {
                         return true;
                     }
 
@@ -211,7 +209,7 @@ public class SiphonSpell extends ChanneledSpell implements RadialSpell {
                                     )
                             )
                     )*/;
-            if (this.harvest) {
+            if (this.hasShard()) {
                 effectData = EffectData.StaticEntity.of(CommonClass.customLocation("siphon_caster_harvest"), caster.getId(), EntityEffectExecutor.AutoRotate.NONE)
                         .setOffset(0, 0.1, 0)
                         .setDelay(10);
@@ -230,11 +228,11 @@ public class SiphonSpell extends ChanneledSpell implements RadialSpell {
         super.onSpellTick(context);
         LivingEntity caster = context.getCaster();
         Level level = context.getLevel();
-        String fxLocation = this.harvest ? "siphon_target_harvest" : "siphon_target";
+        String fxLocation = this.hasShard() ? "siphon_target_harvest" : "siphon_target";
 
         if (!level.isClientSide && this.tickCount % 20 == 0) {
             var targets = new HashSet<LivingEntity>();
-            if (this.harvest) {
+            if (this.hasShard()) {
                 targets.addAll(this.getAttackableEntities(5));
             } else {
                 Entity target = context.getTarget();

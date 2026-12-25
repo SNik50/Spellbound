@@ -129,6 +129,7 @@ public class ClientEvents {
         event.registerEntityRenderer(SBEntities.MUSHROOM.get(), GenericSpellRenderer::new);
         event.registerEntityRenderer(SBEntities.SACRED_BLADE.get(), VFXProjectileRenderer::new);
         event.registerEntityRenderer(SBEntities.GOLDEN_DART.get(), VFXProjectileRenderer::new);
+        event.registerEntityRenderer(SBEntities.SACRED_GROUND.get(), VFXSpellRenderer::new);
         event.registerEntityRenderer(SBEntities.HEALING_BLOSSOM.get(), HealingBlossomRenderer::new);
         event.registerEntityRenderer(SBEntities.CURSED_RUNE.get(), CursedRuneRenderer::new);
         event.registerEntityRenderer(SBEntities.SHADOW_VEIL.get(), VFXSpellRenderer::new);

@@ -10,6 +10,7 @@ import com.ombremoon.spellbound.common.world.block.DivineShrineBlock;
 import com.ombremoon.spellbound.common.world.item.PhialItem;
 import com.ombremoon.spellbound.main.CommonClass;
 import com.ombremoon.spellbound.main.Constants;
+import com.ombremoon.spellbound.util.EntityUtil;
 import com.ombremoon.spellbound.util.RenderUtil;
 import com.ombremoon.spellbound.util.SpellUtil;
 import it.unimi.dsi.fastutil.doubles.DoubleDoubleImmutablePair;
@@ -48,7 +49,7 @@ import java.util.function.Predicate;
 
 public class ThrownPhial extends ThrowableItemProjectile implements ItemSupplier {
     public static final EntityDataAccessor<PhialItem.PhialType> PHIAL_TYPE = SynchedEntityData.defineId(ThrownPhial.class, SBEntityDataSerializers.PHIAL_TYPE.get());
-    public static final Predicate<LivingEntity> HOLY_WATER_SENSITIVE_OR_ON_FIRE = livingEntity -> livingEntity.isSensitiveToWater() || livingEntity.isOnFire() || livingEntity.getType().is(EntityTypeTags.UNDEAD);
+    public static final Predicate<LivingEntity> HOLY_WATER_SENSITIVE_OR_ON_FIRE = livingEntity -> livingEntity.isSensitiveToWater() || livingEntity.isOnFire() || EntityUtil.isUndead(livingEntity);
     public static final ResourceLocation DIVINE_BUFF_LOCATION = CommonClass.customLocation("divine_phial");
     public static final ResourceLocation CURSED_BUFF_LOCATION = CommonClass.customLocation("cursed_phial");
     public static final PseudoSkillProvider DIVINE_BUFF = PseudoSkillProvider.withoutSpell(DIVINE_BUFF_LOCATION);
@@ -125,7 +126,7 @@ public class ThrownPhial extends ThrowableItemProjectile implements ItemSupplier
         for (LivingEntity livingentity : this.level().getEntitiesOfClass(LivingEntity.class, aabb, HOLY_WATER_SENSITIVE_OR_ON_FIRE)) {
             double d0 = this.distanceToSqr(livingentity);
             if (d0 < 16.0) {
-                boolean undead = livingentity.getType().is(EntityTypeTags.UNDEAD);
+                boolean undead = EntityUtil.isUndead(livingentity);
                 if (livingentity.isSensitiveToWater() || undead) {
                     livingentity.hurt(SpellUtil.damageSource(this.level(), SBDamageTypes.HOLY, this.getOwner(), this), 1.0F);
                     livingentity.igniteForSeconds(3);
@@ -160,7 +161,7 @@ public class ThrownPhial extends ThrowableItemProjectile implements ItemSupplier
                 if (livingEntity.isAffectedByPotions()) {
                     double d0 = this.distanceToSqr(livingEntity);
                     if (d0 < 16.0) {
-                        if (!(livingEntity.getType().is(EntityTypeTags.UNDEAD) || livingEntity.getType().is(Tags.EntityTypes.BOSSES))) {
+                        if (!(EntityUtil.isUndead(livingEntity) || EntityUtil.isBoss(livingEntity))) {
                             var handler = SpellUtil.getSpellHandler(livingEntity);
                             SkillBuff<SpellModifier> buff = new SkillBuff<>(DIVINE_BUFF, DIVINE_BUFF_LOCATION, BuffCategory.BENEFICIAL, SkillBuff.SPELL_MODIFIER, SpellModifier.DIVINE_PHIAL);
                             handler.addSkillBuff(buff, owner, 400);

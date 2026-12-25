@@ -23,7 +23,6 @@ public class SpiritLinkSpell extends ChanneledSpell implements RadialSpell {
     public static final ResourceLocation VIGOR = CommonClass.customLocation("vigor");
     public static final ResourceLocation OVERFLOW = CommonClass.customLocation("overflow");
     private LivingEntity target;
-    private boolean sanctuary;
     private int endTick;
     private int overflowStacks;
 
@@ -34,8 +33,7 @@ public class SpiritLinkSpell extends ChanneledSpell implements RadialSpell {
                 .channelAnimation(context -> new SBAnimation("solar_ray_channel", SBAnimation.Type.CHANNEL, true))
                 .stopChannelAnimation(new SBAnimation("solar_ray_end", SBAnimation.Type.CAST, true))
                 .castCondition((context, spell) -> {
-                    if ((spell.isChoice(SBSkills.SANCTUARY) && context.useCatalyst(SBItems.HOLY_SHARD.get()))) {
-                        spell.sanctuary = true;
+                    if ((spell.isChoice(SBSkills.SANCTUARY) && context.useCatalyst(SBItems.HOLY_SHARD.get(), spell))) {
                         return true;
                     }
 
@@ -95,7 +93,7 @@ public class SpiritLinkSpell extends ChanneledSpell implements RadialSpell {
         Level level = context.getLevel();
         if (!level.isClientSide && this.tickCount % 20 == 0) {
             var allies = new HashSet<LivingEntity>();
-            if (this.sanctuary) {
+            if (this.hasShard()) {
                 allies.addAll(this.getAlliedEntities(5));
             } else {
                 Entity target = context.getTarget();
