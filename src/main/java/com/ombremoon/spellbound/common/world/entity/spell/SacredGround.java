@@ -112,20 +112,7 @@ public class SacredGround extends VFXSpellEntity<SacredGroundSpell> {
                 this.entitiesOnSacredGround.add(entity.getId());
 
                 if (entity instanceof LivingEntity living) {
-                    spell.addSacredGroundEffects(context, living, this);
-                }
-
-                if (context.hasSkill(SBSkills.ASHEN_AEGIS) && entity instanceof Projectile projectile && !spell.isAllied(projectile.getOwner())) {
-                    this.triggerSpellFX(EffectData.Entity.of(CommonClass.customLocation("ash"), entity.getId(), EntityEffectExecutor.AutoRotate.NONE));
-                    this.level().playSound(
-                            null,
-                            entity.blockPosition(),
-                            SoundEvents.FIRE_EXTINGUISH,
-                            SoundSource.BLOCKS,
-                            0.5F,
-                            2.6F + (this.level().random.nextFloat() - this.level().random.nextFloat()) * 0.8F
-                    );
-                    projectile.discard();
+                    spell.addSacredGroundEffects(context, living);
                 }
             }
         }

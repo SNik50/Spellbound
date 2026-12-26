@@ -53,6 +53,10 @@ public record SpellModifier(ResourceLocation id, ModifierType modifierType, BiPr
     public static final SpellModifier RESONANCE = registerModifier("resonance", ModifierType.POTENCY, (spell, target) -> spell.getIdentifiablePath() == SpellPath.SHOCK, 0.05F, 6);
     public static final SpellModifier CONDUCTORS_DIVIDEND = registerModifier("conductors_dividend", ModifierType.POTENCY, (spell, target) -> spell.getIdentifiablePath() == SpellPath.SHOCK, 0.05F, 6);
     public static final SpellModifier FEAR = registerModifier("fear", ModifierType.POTENCY, (spellType, target) -> true, -0.25F);
+    public static final SpellModifier ROTTING_HEART = registerModifier("rotting_heart", ModifierType.POTENCY, (spell, target) -> spell.getIdentifiablePath() == SpellPath.DARK_DIVINE, 0.05F, 5);
+    public static final SpellModifier BIO_FUEL = registerModifier("bio_fuel", ModifierType.POTENCY, (spell, target) -> spell.getIdentifiablePath() == SpellPath.DARK_DIVINE, 0.05F, 5);
+    public static final SpellModifier OVERCHARGE = registerModifier("overcharge", ModifierType.POTENCY, (spell, target) -> spell.getIdentifiablePath() == SpellPath.DARK_DIVINE, 0.1F, 5);
+    public static final SpellModifier BLACK_LUNG = registerModifier("black_lung", ModifierType.POTENCY, (spell, target) -> true, -0.5F);
 //    public static final SpellModifier GALE_FORCE = registerModifier("gale_force", ModifierType.DURATION, path -> path == SBSpells.CYCLONE.get(), 2F);
     public static final SpellModifier KINETIC_FLOW = registerModifier("kinetic_flow", ModifierType.POTENCY, (spell, target) -> spell.getPath() == SpellPath.RUIN && spell.getSubPath() == SpellPath.FROST, 0.2F);
     public static final SpellModifier LIBRARIAN = registerModifier("librarian", ModifierType.SPELL_XP, (spell, target) -> true, 0.25F);

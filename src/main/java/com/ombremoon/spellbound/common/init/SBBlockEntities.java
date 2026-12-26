@@ -1,6 +1,5 @@
 package com.ombremoon.spellbound.common.init;
 
-import com.ombremoon.spellbound.common.world.block.ManaSiphonBlock;
 import com.ombremoon.spellbound.common.world.block.entity.*;
 import com.ombremoon.spellbound.main.Constants;
 import net.minecraft.core.registries.Registries;
@@ -20,6 +19,7 @@ public class SBBlockEntities {
     public static final Supplier<BlockEntityType<TransfigurationDisplayBlockEntity>> TRANSFIGURATION_DISPLAY = BLOCK_ENTITY_TYPE.register("transfiguration_display", () -> BlockEntityType.Builder.of(TransfigurationDisplayBlockEntity::new, SBBlocks.TRANSFIGURATION_DISPLAY.get()).build(null));
     public static final Supplier<BlockEntityType<PedestalBlockEntity>> PEDESTAL = BLOCK_ENTITY_TYPE.register("pedestal", () -> BlockEntityType.Builder.of(PedestalBlockEntity::new, SBBlocks.TRANSFIGURATION_PEDESTAL.get()).build(null));
     public static final Supplier<BlockEntityType<ValkyrBlockEntity>> VALKY_STATUE = BLOCK_ENTITY_TYPE.register("valkyr_statue", () -> BlockEntityType.Builder.of(ValkyrBlockEntity::new, SBBlocks.VALKYR_STATUE.get()).build(null));
+    public static final Supplier<BlockEntityType<BlightedSoilBlockEntity>> BLIGHTED_SOIL = BLOCK_ENTITY_TYPE.register("blighted_soil", () -> BlockEntityType.Builder.of(BlightedSoilBlockEntity::new, SBBlocks.BLIGHTED_SOIL.get()).build(null));
     public static final Supplier<BlockEntityType<DarkAltarBlockEntity>> DARK_ALTAR = BLOCK_ENTITY_TYPE.register("dark_altar", () -> BlockEntityType.Builder.of(DarkAltarBlockEntity::new, SBBlocks.DARK_ALTAR.get()).build(null));
 
     public static void register(IEventBus modEventBus) {

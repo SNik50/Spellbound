@@ -19,7 +19,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.level.Level;
 import net.tslat.smartbrainlib.util.RandomUtil;
 
-public class SacredGroundSpell extends AnimatedSpell implements RadialSpell {
+public class SacredGroundSpell extends AnimatedSpell {
     public static final ResourceLocation BENEDICTION = CommonClass.customLocation("benediction");
     public static final ResourceLocation INQUISITION = CommonClass.customLocation("inquisition");
     private static final SpellDataKey<Integer> GROUND_ID = SyncedSpellData.registerDataKey(SacredGroundSpell.class, SBDataTypes.INT.get());
@@ -102,7 +102,7 @@ public class SacredGroundSpell extends AnimatedSpell implements RadialSpell {
         return super.canAttack(entity) && EntityUtil.isDivineAttackable(entity);
     }
 
-    public void addSacredGroundEffects(SpellContext context, LivingEntity entity, SacredGround ring) {
+    public void addSacredGroundEffects(SpellContext context, LivingEntity entity) {
         Level level = context.getLevel();
         if (!level.isClientSide) {
             if (this.isAllied(entity)) {

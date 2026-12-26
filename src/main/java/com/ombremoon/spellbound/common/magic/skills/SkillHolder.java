@@ -260,7 +260,7 @@ public class SkillHolder implements INBTSerializable<CompoundTag> {
         MutableSpellModifier modifier = new MutableSpellModifier(spellModifier);
         this.spellModifiers.removeIf(mod -> {
             if (mod.getSpellModifier().equals(spellModifier)) {
-                mod.incrementStacks(mod.getCurrentStacks() + 1);
+                modifier.incrementStacks(mod.getCurrentStacks() + 1);
                 return true;
             }
 

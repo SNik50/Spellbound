@@ -18,6 +18,7 @@ import com.ombremoon.spellbound.common.magic.skills.Skill;
 import com.ombremoon.spellbound.common.magic.skills.SkillHolder;
 import com.ombremoon.spellbound.common.magic.skills.SkillProvider;
 import com.ombremoon.spellbound.common.magic.tree.UpgradeTree;
+import com.ombremoon.spellbound.common.world.spell.divine.SapLifeSpell;
 import com.ombremoon.spellbound.main.ConfigHandler;
 import com.ombremoon.spellbound.main.Constants;
 import com.ombremoon.spellbound.main.Keys;
@@ -205,7 +206,6 @@ public class SpellHandler implements INBTSerializable<CompoundTag>, Loggable {
 
         if (this.caster instanceof Player) {
             this.attacker.tick();
-//            log(this.skillBuffs);
         }
     }
 

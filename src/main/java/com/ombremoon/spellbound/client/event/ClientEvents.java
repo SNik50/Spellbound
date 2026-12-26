@@ -156,10 +156,10 @@ public class ClientEvents {
         event.registerEntityRenderer(SBEntities.CAT.get(), CatRenderer::new);
         event.registerEntityRenderer(SBEntities.OWL.get(), GenericLivingEntityRenderer::new);
 
-        event.registerBlockEntityRenderer(SBBlockEntities.VALKY_STATUE.get(), ValkyrStatueRenderer::new);
+        event.registerBlockEntityRenderer(SBBlockEntities.TRANSFIGURATION_DISPLAY.get(), TransfigurationDisplayRenderer::new);
         event.registerBlockEntityRenderer(SBBlockEntities.RUNE.get(), RuneBlockRenderer::new);
         event.registerBlockEntityRenderer(SBBlockEntities.SUMMON_PORTAL.get(), SummonPortalRenderer::new);
-        event.registerBlockEntityRenderer(SBBlockEntities.TRANSFIGURATION_DISPLAY.get(), TransfigurationDisplayRenderer::new);
+        event.registerBlockEntityRenderer(SBBlockEntities.VALKY_STATUE.get(), ValkyrStatueRenderer::new);
         event.registerBlockEntityRenderer(SBBlockEntities.DARK_ALTAR.get(), DarkAltarRenderer::new);
     }
 

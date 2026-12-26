@@ -984,19 +984,19 @@ public abstract class AbstractSpell implements GeoAnimatable, SpellDataHolder, F
      * @param effect The effect type
      * @param amount The amount of damage dealt
      */
-    public void incrementEffect(LivingEntity targetEntity, BuildUpEffect effect, float amount) {
+    public boolean incrementEffect(LivingEntity targetEntity, BuildUpEffect effect, float amount) {
         var effects = SpellUtil.getSpellEffects(targetEntity);
-        effects.incrementBuildEffects(this.caster, effect, amount);
+        return effects.incrementBuildEffects(this.caster, effect, amount);
     }
 
-    protected void incrementEffect(LivingEntity targetEntity, ResourceKey<DamageType> key, float amount) {
+    protected boolean incrementEffect(LivingEntity targetEntity, ResourceKey<DamageType> key, float amount) {
         var effects = SpellUtil.getSpellEffects(targetEntity);
         BuildUpEffect effect = effects.getEffectFromDamageType(key);
 
         if (effect == null)
-            return;
+            return false;
 
-        this.incrementEffect(targetEntity, effect, amount);
+        return this.incrementEffect(targetEntity, effect, amount);
     }
 
 
@@ -1582,7 +1582,7 @@ public abstract class AbstractSpell implements GeoAnimatable, SpellDataHolder, F
         return findTeleportLocation(level, entity, pos, location);
     }
 
-    private Vec3 findTeleportLocation(Level level, LivingEntity entity, BlockPos pos, Vec3 vec3) {
+    protected Vec3 findTeleportLocation(Level level, LivingEntity entity, BlockPos pos, Vec3 vec3) {
         Vec3 offset = entity.getForward().normalize().multiply(entity.getBbWidth() / 3, 0, entity.getBbHeight() / 3);
         Vec3 bbImpact = vec3.subtract(offset);
 

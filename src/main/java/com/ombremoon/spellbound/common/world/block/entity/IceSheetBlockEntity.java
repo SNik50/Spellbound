@@ -88,15 +88,13 @@ public class IceSheetBlockEntity extends BlockEntity implements FXEmitter {
                 if (!level.isClientSide && spell != null && entity instanceof LivingEntity livingEntity && livingEntity.tickCount % 20 == 0) {
                     SpellContext context = spell.getContext();
                     if (this.harmful && spell.hurt(livingEntity, 1.0F) && this.canFreeze) {
-                        var effects = SpellUtil.getSpellEffects(livingEntity);
-                        effects.incrementBuildEffects(player, BuildUpEffect.FROST, spell.potency(5));
+                        spell.incrementEffect(livingEntity, BuildUpEffect.FROST, spell.potency(5));
                     }
 
                     if (spell.isAllied(livingEntity) && context.hasSkill(SBSkills.SNOW_BOOTS)) {
                         spell.addSkillBuff(
                                 livingEntity,
                                 SBSkills.SNOW_BOOTS,
-                                IceSkateSpell.SNOW_BOOTS,
                                 BuffCategory.BENEFICIAL,
                                 SkillBuff.ATTRIBUTE_MODIFIER,
                                 new ModifierData(Attributes.MOVEMENT_SPEED, new AttributeModifier(IceSkateSpell.SNOW_BOOTS, 0.15, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)),

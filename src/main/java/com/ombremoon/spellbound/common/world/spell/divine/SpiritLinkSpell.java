@@ -60,6 +60,7 @@ public class SpiritLinkSpell extends ChanneledSpell implements RadialSpell {
     @Override
     protected void onSpellStart(SpellContext context) {
         super.onSpellStart(context);
+        LivingEntity caster = context.getCaster();
         Level level = context.getLevel();
         if (!level.isClientSide) {
             if (this.target != null) {
@@ -81,6 +82,24 @@ public class SpiritLinkSpell extends ChanneledSpell implements RadialSpell {
                             SkillBuff.SPELL_MODIFIER,
                             SpellModifier.ARCANE_SURGE
                     );
+                } else if (this.isChoice(SBSkills.MARTYRDOM)) {
+                    this.addEventBuff(
+                            this.target,
+                            SBSkills.MARTYRDOM,
+                            BuffCategory.BENEFICIAL,
+                            SpellEventListener.Events.INCOMING_DAMAGE,
+                            incoming -> {
+                                float damage = incoming.getOriginalDamage() * 0.5F;
+                                incoming.setNewDamage(damage);
+
+                                if (context.hasSkill(SBSkills.SACRED_SHIELD)) {
+                                    damage *= 0.5F;
+                                }
+
+                                caster.hurt(incoming.getSource(), damage);
+                                incoming.cancelEvent();
+                            }
+                    );
                 }
             }
         }
@@ -100,6 +119,7 @@ public class SpiritLinkSpell extends ChanneledSpell implements RadialSpell {
                 if (target instanceof LivingEntity livingEntity && this.isAllied(livingEntity) && (!this.isAllied(this.target) || !this.target.is(livingEntity))) {
                     if (this.target != null) {
                         this.removeSkillBuff(this.target, SBSkills.ARCANE_SURGE);
+                        this.removeSkillBuff(this.target, SBSkills.MARTYRDOM);
                     }
 
                     this.target = livingEntity;
@@ -151,7 +171,7 @@ public class SpiritLinkSpell extends ChanneledSpell implements RadialSpell {
                     return;
                 }
 
-                allies.add(this.target);
+//                allies.add(this.target);
             }
 
             for (LivingEntity entity : allies) {
@@ -176,10 +196,12 @@ public class SpiritLinkSpell extends ChanneledSpell implements RadialSpell {
                                 }
                             } else {
                                 player.getFoodData().eat((int) potency(1), 1.0F);
+                                this.overflowStacks = 0;
                             }
                         }
                     } else {
                         this.heal(entity, 1);
+                        this.overflowStacks = 0;
                     }
                 }
             }

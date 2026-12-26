@@ -573,30 +573,30 @@ public class SBSkills {
     public static final Holder<Skill> HEAVY_BURDEN = registerSkill("heavy_burden", 0, 150, preReqs(ENDLESS_BLESSING));
     public static final Holder<Skill> MASS_AEGIS = registerSkill("mass_aegis", 0, 175, preReqs(HEAVY_BURDEN));
     public static final Holder<Skill> REPRISAL = registerSkill("reprisal", 0, 200, preReqs(MASS_AEGIS));
-    public static final Holder<Skill> BLOOD_OF_THE_LAMB = registerSkill("blood_of_the_lamb", 0, 225, preReqs(REPRISAL));
+    public static final Holder<Skill> BLOOD_OF_THE_LAMB = registerRadialSkill("blood_of_the_lamb", 0, 225, preReqs(REPRISAL));
 
     //Sacred Ground
-    public static final Holder<Skill> SACRED_GROUND = registerRadialSkill("sacred_ground");
-    public static final Holder<Skill> HALLOWED_SOIL = registerRadialSkill("hallowed_soil", 0, 25, preReqs(SACRED_GROUND));
-    public static final Holder<Skill> BENEDICTION = registerRadialSkill("benediction", 0, 50, preReqs(HALLOWED_SOIL));
+    public static final Holder<Skill> SACRED_GROUND = registerSkill("sacred_ground");
+    public static final Holder<Skill> HALLOWED_SOIL = registerSkill("hallowed_soil", 0, 25, preReqs(SACRED_GROUND));
+    public static final Holder<Skill> BENEDICTION = registerSkill("benediction", 0, 50, preReqs(HALLOWED_SOIL));
     public static final Holder<Skill> REPEL_DARKNESS = registerSkill("repel_darkness", 0, 75, preReqs(BENEDICTION));
     public static final Holder<Skill> PROTECTIVE_WARD = registerSkill("protective_ward", 0, 100, preReqs(REPEL_DARKNESS));
     public static final Holder<Skill> INQUISITION = registerSkill("inquisition", 0, 125, preReqs(PROTECTIVE_WARD));
     public static final Holder<Skill> LINGERING_LIGHT = registerSkill("lingering_light", 0, 25, preReqs(INQUISITION));
-    public static final Holder<Skill> ABSOLUTION = registerRadialSkill("absolution", 0, 150, preReqs(LINGERING_LIGHT));
+    public static final Holder<Skill> ABSOLUTION = registerSkill("absolution", 0, 150, preReqs(LINGERING_LIGHT));
     public static final Holder<Skill> CONDEMN = registerSkill("condemn", 0, 175, preReqs(ABSOLUTION));
     public static final Holder<Skill> STRENGTH_FROM_WITHIN = registerSkill("strength_from_within", 0, 200, preReqs(CONDEMN));
     public static final Holder<Skill> JUDGEMENT = registerSkill("judgement", 0, 225, preReqs(STRENGTH_FROM_WITHIN));
 
     //Sap Life
-    public static final Holder<Skill> SAP_LIFE = registerRadialSkill("sap_life");
-    public static final Holder<Skill> DEFORESTATION = registerRadialSkill("deforestation", 0, 25, preReqs(SAP_LIFE));
-    public static final Holder<Skill> COMPOST = registerRadialSkill("compost", 0, 50, preReqs(DEFORESTATION));
-    public static final Holder<Skill> ROTTING_HEART = registerSkill("rotting_heart", 0, 75, preReqs(COMPOST));
+    public static final Holder<Skill> SAP_LIFE = registerSkill("sap_life");
+    public static final Holder<Skill> DEFORESTATION = registerSkill("deforestation", 0, 25, preReqs(SAP_LIFE));
+    public static final Holder<Skill> WITHERED = registerSkill("withered", 0, 50, preReqs(DEFORESTATION));
+    public static final Holder<Skill> ROTTING_HEART = registerSkill("rotting_heart", 0, 75, preReqs(WITHERED));
     public static final Holder<Skill> BLIGHTED_SOIL = registerSkill("blighted_soil", 0, 100, preReqs(ROTTING_HEART));
     public static final Holder<Skill> PESTILENCE = registerSkill("pestilence", 0, 125, preReqs(BLIGHTED_SOIL));
     public static final Holder<Skill> BIO_FUEL = registerSkill("bio_fuel", 0, 25, preReqs(PESTILENCE));
-    public static final Holder<Skill> BLACK_LUNG = registerRadialSkill("black_lung", 0, 150, preReqs(BIO_FUEL));
+    public static final Holder<Skill> BLACK_LUNG = registerSkill("black_lung", 0, 150, preReqs(BIO_FUEL));
     public static final Holder<Skill> OVERCHARGE = registerSkill("overcharge", 0, 175, preReqs(BLACK_LUNG));
     public static final Holder<Skill> EXTINCTION = registerSkill("extinction", 0, 200, preReqs(OVERCHARGE));
     public static final Holder<Skill> RAVENOUS = registerSkill("ravenous", 0, 225, preReqs(EXTINCTION));
@@ -667,14 +667,14 @@ public class SBSkills {
     public static Holder<Skill> THROAT_SLIT = registerSkill("throat_slit", 0, 250, preReqs(ASSASSINS_BOUNTY));
 
     //Backstab
-    public static final Holder<Skill> BACKSTAB = registerRadialSkill("backstab");
-    public static final Holder<Skill> AMBUSH = registerRadialSkill("ambush", 0, 25, preReqs(BACKSTAB));
-    public static final Holder<Skill> KNOCK_OUT = registerRadialSkill("knock_out", 0, 50, preReqs(AMBUSH));
+    public static final Holder<Skill> BACKSTAB = registerSkill("backstab");
+    public static final Holder<Skill> AMBUSH = registerSkill("ambush", 0, 25, preReqs(BACKSTAB));
+    public static final Holder<Skill> KNOCK_OUT = registerSkill("knock_out", 0, 50, preReqs(AMBUSH));
     public static final Holder<Skill> VANISH = registerSkill("vanish", 0, 75, preReqs(KNOCK_OUT));
     public static final Holder<Skill> EXPOSE_WEAKNESS = registerSkill("expose_weakness", 0, 100, preReqs(VANISH));
     public static final Holder<Skill> RELENTLESS_PURSUIT = registerSkill("relentless_pursuit", 0, 125, preReqs(EXPOSE_WEAKNESS));
     public static final Holder<Skill> BACKSTEP = registerSkill("backstep", 0, 25, preReqs(RELENTLESS_PURSUIT));
-    public static final Holder<Skill> HAMSTRING = registerRadialSkill("hamstring", 0, 150, preReqs(BACKSTEP));
+    public static final Holder<Skill> HAMSTRING = registerSkill("hamstring", 0, 150, preReqs(BACKSTEP));
     public static final Holder<Skill> ASSASSINS_STRIDE = registerSkill("assassins_stride", 0, 175, preReqs(HAMSTRING));
     public static final Holder<Skill> SUNDERING_STRIKE = registerSkill("sundering_strike", 0, 200, preReqs(ASSASSINS_STRIDE));
     public static final Holder<Skill> COUP_DE_GRACE = registerSkill("coup_de_grace", 0, 225, preReqs(SUNDERING_STRIKE));
