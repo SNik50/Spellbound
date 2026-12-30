@@ -1,0 +1,9 @@
+{
+  "animation": {
+    "frametime": 3,
+    "interpolation": true,
+    "frames": [
+      0,1,2,3
+    ]
+  }
+}

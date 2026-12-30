@@ -9,6 +9,8 @@ public class FrostBombSpell extends AnimatedSpell {
         return createSimpleSpellBuilder(FrostBombSpell.class);
     }
 
+    //VFX: "frost_bomb" normal bomb, "shatter_crystal_explosion", /minecraft/textures/misc/powder_snow_outline.png for target
+
     public FrostBombSpell() {
         super(SBSpells.FROST_BOMB.get(), createFrostBombBuilder());
     }
