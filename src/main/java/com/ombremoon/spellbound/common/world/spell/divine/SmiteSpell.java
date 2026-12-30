@@ -291,7 +291,7 @@ public class SmiteSpell extends ImbuementSpell {
                 boolean flag = false;
                 for (LivingEntity entity : entities) {
                     if (!this.isChoice(SBSkills.BLACK_BLADE)) {
-                        if (this.canAttack(entity) && entity.getType().is(EntityTypeTags.UNDEAD)) {
+                        if (this.canAttack(entity)) {
                             this.hurt(entity, SBDamageTypes.HOLY, 3F);
                             flag = true;
                         } else if (this.isAllied(entity) && !entity.is(caster)) {
@@ -328,6 +328,11 @@ public class SmiteSpell extends ImbuementSpell {
                 this.addCooldown(SBSkills.PRAYERFUL_STRIKE, 60);
             }
         }
+    }
+
+    @Override
+    public boolean canAttack(LivingEntity entity) {
+        return super.canAttack(entity) && EntityUtil.isDivineAttackable(entity);
     }
 
     public static final AnimProperties ATTACK1 = AnimProperties.withProperties()

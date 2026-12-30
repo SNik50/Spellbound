@@ -18,6 +18,7 @@ import com.ombremoon.spellbound.common.magic.skills.Skill;
 import com.ombremoon.spellbound.common.magic.skills.SkillHolder;
 import com.ombremoon.spellbound.common.magic.skills.SkillProvider;
 import com.ombremoon.spellbound.common.magic.tree.UpgradeTree;
+import com.ombremoon.spellbound.common.world.spell.divine.SapLifeSpell;
 import com.ombremoon.spellbound.main.ConfigHandler;
 import com.ombremoon.spellbound.main.Constants;
 import com.ombremoon.spellbound.main.Keys;
@@ -205,7 +206,14 @@ public class SpellHandler implements INBTSerializable<CompoundTag>, Loggable {
 
         if (this.caster instanceof Player) {
             this.attacker.tick();
+            if (level.isClientSide) {
+//                log(this.caster.getYRot());
+            }
         }
+
+//        if (this.caster instanceof Husk && !level.isClientSide) {
+//            log(this.caster.getViewVector(1.0F));
+//        }
     }
 
     public void onPlayerSpawn(Player player) {
@@ -598,6 +606,10 @@ public class SpellHandler implements INBTSerializable<CompoundTag>, Loggable {
         return this.skillBuffs.keySet().stream().filter(skillBuff -> skillBuff.isSkill(skill)).findAny();
     }
 
+    public List<SkillBuff<?>> getSkillBuffs(ResourceLocation skill) {
+        return this.skillBuffs.keySet().stream().filter(skillBuff -> skillBuff.id().equals(skill)).toList();
+    }
+
     public Optional<SkillBuff<?>> getSkillBuff(ResourceLocation skill) {
         return this.skillBuffs.keySet().stream().filter(skillBuff -> skillBuff.id().equals(skill)).findAny();
     }
@@ -630,7 +642,7 @@ public class SpellHandler implements INBTSerializable<CompoundTag>, Loggable {
     }
 
     public boolean isInvisible() {
-        return !this.caster.hasEffect(MobEffects.INVISIBILITY) && !caster.hasEffect(SBEffects.MAGI_INVISIBILITY);
+        return this.caster.hasEffect(MobEffects.INVISIBILITY) || this.caster.hasEffect(SBEffects.MAGI_INVISIBILITY);
     }
 
     public void applyFearEffect(LivingEntity target, Vec3 source, int ticks) {

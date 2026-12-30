@@ -11,6 +11,7 @@ import com.ombremoon.spellbound.common.magic.api.buff.SkillBuff;
 import com.ombremoon.spellbound.common.world.entity.VFXSpellProjectile;
 import com.ombremoon.spellbound.common.world.spell.divine.SmiteSpell;
 import com.ombremoon.spellbound.main.CommonClass;
+import com.ombremoon.spellbound.util.EntityUtil;
 import com.ombremoon.spellbound.util.SpellUtil;
 import com.ombremoon.spellbound.util.math.SplineController;
 import net.minecraft.nbt.CompoundTag;
@@ -34,9 +35,7 @@ import org.jetbrains.annotations.Nullable;
 public class GoldenDart extends VFXSpellProjectile<SmiteSpell> {
     public static final ResourceLocation LIGHT_VFX = CommonClass.customLocation("smite_golden_dart");
     public static final ResourceLocation DARK_VFX = CommonClass.customLocation("smite_golden_dart_dark");
-    private static final EntityDataAccessor<Integer> ANIMATION_TICKS = SynchedEntityData.defineId(GoldenDart.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DARK = SynchedEntityData.defineId(GoldenDart.class, EntityDataSerializers.BOOLEAN);
-    private static final int ANIMATION_DURATION = 20;
     @Nullable
     private Vec3 startPos;
     @Nullable
@@ -64,14 +63,12 @@ public class GoldenDart extends VFXSpellProjectile<SmiteSpell> {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(ANIMATION_TICKS, 0);
         builder.define(DARK, false);
     }
 
     @Override
     protected void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
-        compound.putInt("animationTicks", this.getAnimationTicks());
         compound.putShort("life", (short)this.life);
         compound.putBoolean("targetHit", this.targetHit);
     }
@@ -79,7 +76,6 @@ public class GoldenDart extends VFXSpellProjectile<SmiteSpell> {
     @Override
     protected void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        this.setAnimationTicks(compound.getInt("animationTicks"));
         this.life = compound.getShort("life");
         this.targetHit = compound.getBoolean("targetHit");
     }
@@ -106,7 +102,7 @@ public class GoldenDart extends VFXSpellProjectile<SmiteSpell> {
     }
 
     private void findTarget(SmiteSpell spell) {
-        var list = spell.getAttackableEntities(this.getSummoner(), 5, living -> spell.isChoice(SBSkills.BLACK_BLADE) || living.getType().is(EntityTypeTags.UNDEAD));
+        var list = spell.getAttackableEntities(this.getSummoner(), 5, living -> spell.isChoice(SBSkills.BLACK_BLADE) || EntityUtil.isDivineAttackable(living));
         if (!list.isEmpty()) {
             LivingEntity target = list.get(this.random.nextInt(list.size()));
             this.setHomingTarget(target);
@@ -154,7 +150,7 @@ public class GoldenDart extends VFXSpellProjectile<SmiteSpell> {
                 } else {
                     if (smiteSpell.isChoice(SBSkills.BLACK_BLADE) && this.hurtTarget(livingentity, smiteSpell, context)) {
                         smiteSpell.addBlackBladeDebuff(livingentity);
-                    } else if (livingentity.getType().is(EntityTypeTags.UNDEAD)) {
+                    } else if (EntityUtil.isDivineAttackable(livingentity)) {
                         this.hurtTarget(livingentity, smiteSpell, context);
                     }
                 }
@@ -221,17 +217,5 @@ public class GoldenDart extends VFXSpellProjectile<SmiteSpell> {
 
     public void setDark(boolean isDark) {
         this.entityData.set(DARK, isDark);
-    }
-
-    private int getAnimationTicks() {
-        return this.entityData.get(ANIMATION_TICKS);
-    }
-
-    private void setAnimationTicks(int ticks) {
-        this.entityData.set(ANIMATION_TICKS, ticks);
-    }
-
-    private void incrementAnimationTicks() {
-        this.setAnimationTicks(this.getAnimationTicks() + 1);
     }
 }

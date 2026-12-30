@@ -21,7 +21,7 @@ public class SBEffects {
     public static final Holder<MobEffect> COMBUST = EFFECTS.register("combust", () -> new CombustEffect(MobEffectCategory.HARMFUL, 8889187));
     public static final Holder<MobEffect> FROZEN = EFFECTS.register("frozen", () -> new SBEffect(MobEffectCategory.HARMFUL, 8889187));
     public static final Holder<MobEffect> DISCHARGE = EFFECTS.register("discharge", () -> new DischargeEffect(MobEffectCategory.HARMFUL, 8889187));
-    public static final Holder<MobEffect> DISEASE = EFFECTS.register("disease", () -> new SBEffect(MobEffectCategory.HARMFUL, 8889187));
+    public static final Holder<MobEffect> DISEASE = EFFECTS.register("disease", () -> new DiseaseEffect(MobEffectCategory.HARMFUL, 8889187));
     public static final Holder<MobEffect> BLEED = EFFECTS.register("bleed", () -> new BleedEffect(MobEffectCategory.HARMFUL, 8889187));
 
     //Crowd Control

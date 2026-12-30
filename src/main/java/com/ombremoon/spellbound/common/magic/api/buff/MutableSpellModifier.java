@@ -20,10 +20,14 @@ public class MutableSpellModifier {
 
     public void incrementStacks(int stacks) {
         if (stacks < this.spellModifier.maxStacks() && this.spellModifier.isStackable()) {
-            this.currentStacks = stacks + 1;
+            this.currentStacks = stacks;
         } else {
             this.currentStacks = this.spellModifier.maxStacks();
         }
+    }
+
+    public void decrementStacks(int stacks) {
+        this.currentStacks = Math.max(0, this.currentStacks - stacks);
     }
 
     public SpellModifier getSpellModifier() {

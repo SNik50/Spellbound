@@ -5,6 +5,7 @@ import com.ombremoon.spellbound.common.init.SBDamageTypes;
 import com.ombremoon.spellbound.common.init.SBEffects;
 import com.ombremoon.spellbound.common.magic.effects.EffectHolder;
 import com.ombremoon.spellbound.common.magic.effects.MagicEffectInstance;
+import com.ombremoon.spellbound.common.world.effect.SBEffectInstance;
 import com.ombremoon.spellbound.networking.PayloadHandler;
 import com.ombremoon.spellbound.util.Loggable;
 import com.ombremoon.spellbound.util.SpellUtil;
@@ -100,9 +101,9 @@ public class EffectManager implements INBTSerializable<CompoundTag>, Loggable {
      * @param effect The type of effect to buildup
      * @param amount amount to increase the build up by
      */
-    public void incrementBuildEffects(@Nullable LivingEntity source, BuildUpEffect effect, float amount) {
+    public boolean incrementBuildEffects(@Nullable LivingEntity source, BuildUpEffect effect, float amount) {
         if (this.livingEntity.hasEffect(effect.getEffect()))
-            return;
+            return false;
 
         Float progress = this.buildUp.get(effect);
         float buildUpAmount = this.calculateBuildUp(source, effect, amount);
@@ -112,12 +113,15 @@ public class EffectManager implements INBTSerializable<CompoundTag>, Loggable {
             progress = buildUpAmount;
         }
 
+        log(progress);
         this.buildUp.put(effect, progress);
         this.buildUpTick.put(effect, this.livingEntity.tickCount);
         if (progress >= 100.0F) {
-            tryApplyEffect(effect);
+            tryApplyEffect(source, effect);
             this.buildUp.put(effect, 0.0F);
         }
+
+        return true;
     }
 
     private float calculateBuildUp(@Nullable LivingEntity source, BuildUpEffect effect, float amount) {
@@ -208,11 +212,11 @@ public class EffectManager implements INBTSerializable<CompoundTag>, Loggable {
      * Attempts to add the mob effect tied to an effect to the player
      * @param effect the effect that has reached 100 buildup
      */
-    private void tryApplyEffect(BuildUpEffect effect) {
+    private void tryApplyEffect(@Nullable LivingEntity source, BuildUpEffect effect) {
         if (effect.getEffect() == null)
             return;
 
-        livingEntity.addEffect(new MobEffectInstance(effect.getEffect(), effect.getDuration()));
+        livingEntity.addEffect(new SBEffectInstance(source, effect.getEffect(), effect.getDuration()));
     }
 
     public BuildUpEffect getEffectFromDamageType(ResourceKey<DamageType> damageType) {

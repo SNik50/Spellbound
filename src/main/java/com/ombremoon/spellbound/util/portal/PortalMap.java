@@ -39,21 +39,19 @@ public class PortalMap<T extends PortalEntity<?>> extends Int2ObjectOpenHashMap<
     }
 
     public boolean attemptTeleport(Entity entity, T portal) {
-        if (!EntityUtil.isBoss(entity)) {
+        if (!EntityUtil.isBoss(entity) && !portal.isOnCooldown(entity)) {
             T adjacentRift = this.getAdjacentPortal(portal, portal.level());
             if (adjacentRift != null) {
                 Vec3 position = adjacentRift.position();
-                if (!portal.isOnCooldown(entity)) {
-                    adjacentRift.addCooldown(entity);
-                    if (entity instanceof Projectile)
-                        position = position.add(0, 1, 0);
+                adjacentRift.addCooldown(entity);
+                if (entity instanceof Projectile)
+                    position = position.add(0, 1, 0);
 
-                    entity.teleportTo(position.x, position.y, position.z);
-                    if (entity instanceof Player teleportedPlayer)
-                        PayloadHandler.setRotation(teleportedPlayer, teleportedPlayer.getXRot(), adjacentRift.getYRot());
+                entity.teleportTo(position.x, position.y, position.z);
+                if (entity instanceof Player teleportedPlayer)
+                    PayloadHandler.setRotation(teleportedPlayer, teleportedPlayer.getXRot(), adjacentRift.getYRot());
 
-                    return true;
-                }
+                return true;
             }
         }
 

@@ -244,7 +244,7 @@ public class CursedRuneSpell extends AnimatedSpell implements RadialSpell {
         }
     }
 
-    public void playCastSound(Level level, SpellContext context, CastSoundType type){
+    public void playCastSound(Level level, SpellContext context, CastSoundType type) {
         float volume = 0;
         float pitch = 0;
 

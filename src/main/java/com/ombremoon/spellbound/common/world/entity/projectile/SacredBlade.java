@@ -7,6 +7,7 @@ import com.ombremoon.spellbound.common.init.SBSkills;
 import com.ombremoon.spellbound.common.world.entity.VFXSpellProjectile;
 import com.ombremoon.spellbound.common.world.spell.divine.SmiteSpell;
 import com.ombremoon.spellbound.main.CommonClass;
+import com.ombremoon.spellbound.util.EntityUtil;
 import com.ombremoon.spellbound.util.SpellUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -105,7 +106,7 @@ public class SacredBlade extends VFXSpellProjectile<SmiteSpell> {
             if (smiteSpell != null) {
                 if (smiteSpell.isChoice(SBSkills.BLACK_BLADE) && smiteSpell.hurt(livingentity, 3F)) {
                     smiteSpell.addBlackBladeDebuff(livingentity);
-                } else if (livingentity.getType().is(EntityTypeTags.UNDEAD)) {
+                } else if (EntityUtil.isDivineAttackable(livingentity)) {
                     smiteSpell.hurt(livingentity, 3F);
                 }
             }

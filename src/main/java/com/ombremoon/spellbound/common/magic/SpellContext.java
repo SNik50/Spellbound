@@ -1,6 +1,7 @@
 package com.ombremoon.spellbound.common.magic;
 
 import com.ombremoon.spellbound.common.init.SBItems;
+import com.ombremoon.spellbound.common.magic.api.AbstractSpell;
 import com.ombremoon.spellbound.common.magic.api.SBAnimation;
 import com.ombremoon.spellbound.common.magic.api.SpellType;
 import com.ombremoon.spellbound.common.magic.skills.Skill;
@@ -152,6 +153,15 @@ public class SpellContext {
 
     public boolean useCatalyst(Item catalyst) {
         return this.useCatalyst(new ItemStack(catalyst));
+    }
+
+    public boolean useCatalyst(Item catalyst, AbstractSpell spell) {
+        if (this.useCatalyst(new ItemStack(catalyst))) {
+            spell.setHasShard(true);
+            return true;
+        }
+
+        return false;
     }
 
     public int getActiveSpells() {

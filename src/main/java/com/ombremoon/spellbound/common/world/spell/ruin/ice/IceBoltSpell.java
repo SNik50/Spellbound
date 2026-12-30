@@ -50,7 +50,7 @@ public class IceBoltSpell extends AnimatedSpell implements RadialSpell, Chargeab
                     if (iceBoltSpell.isChoice(SBSkills.HAIL_STRIKE)) {
                         Level level = context.getLevel();
                         double range = iceBoltSpell.getCastRange();
-                        Entity target = iceBoltSpell.getTargetEntity(context.getCaster(), range);
+                        Entity target = iceBoltSpell.getTargetEntity();
                         if (target instanceof LivingEntity livingTarget && iceBoltSpell.canAttack(livingTarget) && iceBoltSpell.canHailStrike(level, target.blockPosition())) {
                             iceBoltSpell.setHailPos(target.position());
                             return true;
@@ -298,8 +298,7 @@ public class IceBoltSpell extends AnimatedSpell implements RadialSpell, Chargeab
                         }
 
                         if (context.hasSkill(SBSkills.SHATTERING_IMPACT)) {
-                            var effects = SpellUtil.getSpellEffects(livingEntity);
-                            effects.incrementBuildEffects(context.getCaster(), BuildUpEffect.FROST, potency(5));
+                            this.incrementEffect(livingEntity, BuildUpEffect.FROST, potency(5));
                         }
 
                         if (bolt.getPierceLevel() <= 0) {

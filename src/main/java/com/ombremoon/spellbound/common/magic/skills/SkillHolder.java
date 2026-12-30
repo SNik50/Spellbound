@@ -260,7 +260,7 @@ public class SkillHolder implements INBTSerializable<CompoundTag> {
         MutableSpellModifier modifier = new MutableSpellModifier(spellModifier);
         this.spellModifiers.removeIf(mod -> {
             if (mod.getSpellModifier().equals(spellModifier)) {
-                modifier.incrementStacks(mod.getCurrentStacks());
+                modifier.incrementStacks(mod.getCurrentStacks() + 1);
                 return true;
             }
 
@@ -272,6 +272,21 @@ public class SkillHolder implements INBTSerializable<CompoundTag> {
 
     public void removeModifier(SpellModifier spellModifier) {
         this.spellModifiers.removeIf(mod -> mod.getSpellModifier().equals(spellModifier));
+    }
+
+    public boolean decrementModifierStacks(SpellModifier modifier) {
+        var optionalModifier = this.getModifier(modifier);
+        if (optionalModifier.isPresent() && optionalModifier.get().getCurrentStacks() > 0) {
+            MutableSpellModifier mutable = optionalModifier.get();
+            mutable.decrementStacks(1);
+            return true;
+        }
+
+        return false;
+    }
+
+    public Optional<MutableSpellModifier> getModifier(SpellModifier modifier) {
+        return this.spellModifiers.stream().filter(mod -> mod.getSpellModifier().equals(modifier)).findAny();
     }
 
     public Set<MutableSpellModifier> getModifiers() {

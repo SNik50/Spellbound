@@ -2,7 +2,11 @@ package com.ombremoon.spellbound.common.world.block;
 
 import com.mojang.serialization.MapCodec;
 import com.ombremoon.spellbound.common.init.SBSkills;
+import com.ombremoon.spellbound.common.init.SBSpells;
+import com.ombremoon.spellbound.common.magic.BuildUpEffect;
+import com.ombremoon.spellbound.common.magic.SpellContext;
 import com.ombremoon.spellbound.common.world.block.entity.IceSheetBlockEntity;
+import com.ombremoon.spellbound.common.world.spell.ruin.ice.IceSkateSpell;
 import com.ombremoon.spellbound.main.Constants;
 import com.ombremoon.spellbound.util.SpellUtil;
 import net.minecraft.core.BlockPos;
@@ -10,6 +14,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.*;
@@ -54,8 +59,9 @@ public class IceSheetBlock extends BaseEntityBlock {
         BlockEntity blockEntity = level.getBlockEntity(pos);
         if (blockEntity instanceof IceSheetBlockEntity iceSheetBlockEntity) {
             iceSheetBlockEntity.stepOn(level, pos, state, entity);
-        } else {
-            entity.setIsInPowderSnow(true);
+        } else if (entity instanceof LivingEntity livingEntity) {
+            var effects = SpellUtil.getSpellEffects(livingEntity);
+            effects.incrementBuildEffects(null, BuildUpEffect.FROST, 5);
         }
     }
 
@@ -69,8 +75,9 @@ public class IceSheetBlock extends BaseEntityBlock {
         if (blockEntity instanceof IceSheetBlockEntity iceSheetBlockEntity && iceSheetBlockEntity.getOwner() != null) {
             Player player = level.getPlayerByUUID(iceSheetBlockEntity.getOwner());
             if (player != null) {
-                var skills = SpellUtil.getSkills(player);
-                if (entity.is(player) || skills.hasSkill(SBSkills.SNOW_BOOTS) && SpellUtil.IS_ALLIED.test(entity, player)) {
+                IceSkateSpell spell = SBSpells.ICE_SKATE.get().createSpellWithData(player);
+                SpellContext context = spell.getContext();
+                if (entity.is(player) || context.hasSkill(SBSkills.SNOW_BOOTS) && spell.isAllied(entity)) {
                     return 0.6F;
                 }
             }

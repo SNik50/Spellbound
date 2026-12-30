@@ -33,6 +33,7 @@ import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.BiPredicate;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 public abstract class SummonSpell extends AnimatedSpell {
     private static final SpellDataKey<Set<Integer>> SUMMONS = SyncedSpellData.registerDataKey(SummonSpell.class, SBDataTypes.INT_SET.get());
@@ -103,7 +104,7 @@ public abstract class SummonSpell extends AnimatedSpell {
     }
 
     protected void onMobSummoned(LivingEntity entity, SpellContext context) {
-        if (entity instanceof PathfinderMob mob && (entity instanceof ISpellEntity<?>)) {
+        if (entity instanceof PathfinderMob mob) {
             mob.goalSelector.addGoal(1, new FollowSummonerGoal(mob, 1.0, 10.0F, 2.0F));
             mob.targetSelector.addGoal(1, new HurtSummonerGoal(mob));
             mob.targetSelector.addGoal(1, new SummonerAttackGoal(mob));
@@ -288,6 +289,12 @@ public abstract class SummonSpell extends AnimatedSpell {
         }
 
         public Builder<T> fullRecast(boolean resetDuration) {
+            this.fullRecast = true;
+            this.resetDuration = context -> resetDuration;
+            return this;
+        }
+
+        public Builder<T> fullRecast(Predicate<SpellContext> resetDuration) {
             this.fullRecast = true;
             this.resetDuration = resetDuration;
             return this;

@@ -97,7 +97,10 @@ public abstract class AbstractSpell implements GeoAnimatable, SpellDataHolder, F
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     public static final DataTicket<AbstractSpell> DATA_TICKET = new DataTicket<>("abstract_spell", AbstractSpell.class);
+    protected static final SpellDataKey<Byte> SHARED_SPELL_FLAGS = SyncedSpellData.registerDataKey(AbstractSpell.class, SBDataTypes.BYTE.get());
     protected static final SpellDataKey<BlockPos> CAST_POS = SyncedSpellData.registerDataKey(AbstractSpell.class, SBDataTypes.BLOCK_POS.get());
+    protected static final int FLAG_HAS_SHARD = 0;
+    protected static final int FLAG_STOLEN = 1;
     protected static final float SPELL_LEVEL_DAMAGE_MODIFIER = 0.25F;
     protected static final float PATH_LEVEL_DAMAGE_MODIFIER = 0.5F;
     protected static final float PATH_MANA_MODIFIER = 0.3F;
@@ -118,7 +121,7 @@ public abstract class AbstractSpell implements GeoAnimatable, SpellDataHolder, F
     private final CastType castType;
     private final SoundEvent castSound;
     private final boolean fullRecast;
-    private final boolean resetDuration;
+    private final Predicate<SpellContext> resetDuration;
     private final BiPredicate<SpellContext, AbstractSpell> skipEndOnRecast;
     private final BiFunction<SpellContext, AbstractSpell, ResourceLocation> spellLayer;
     private final BiPredicate<SpellContext, AbstractSpell> negativeScaling;
@@ -175,6 +178,7 @@ public abstract class AbstractSpell implements GeoAnimatable, SpellDataHolder, F
         this.negativeScaling = (BiPredicate<SpellContext, AbstractSpell>) builder.negativeScaling;
         this.updateInterval = builder.updateInterval;
         SyncedSpellData.Builder dataBuilder = new SyncedSpellData.Builder(this);
+        dataBuilder.define(SHARED_SPELL_FLAGS, (byte) 0);
         dataBuilder.define(CAST_POS, BlockPos.ZERO);
         this.defineSpellData(dataBuilder);
         this.spellData = dataBuilder.build();
@@ -406,6 +410,10 @@ public abstract class AbstractSpell implements GeoAnimatable, SpellDataHolder, F
         return this.spellType().getSubPath();
     }
 
+    public SpellPath getIdentifiablePath() {
+        return this.spellType().getIdentifiablePath();
+    }
+
     /**
      * Returns the {@link SpellContext} for the path
      * @return The casting specific spells context
@@ -453,8 +461,12 @@ public abstract class AbstractSpell implements GeoAnimatable, SpellDataHolder, F
         return this.context.getSkills().getSpellLevel(this.spellType);
     }
 
-    public int getSpellNumberCap() {
-        return this.context.getSpellLevel() + 1;
+    protected int getSpellNumberCap() {
+        return this.getSpellNumberCap(this.context);
+    }
+
+    public int getSpellNumberCap(SpellContext context) {
+        return context.getSpellLevel() + 1;
     }
 
     /**
@@ -473,13 +485,42 @@ public abstract class AbstractSpell implements GeoAnimatable, SpellDataHolder, F
         return this.spellData;
     }
 
+    protected boolean getSharedFlag(int flag) {
+        return (this.spellData.get(SHARED_SPELL_FLAGS) & 1 << flag) != 0;
+    }
+
+    protected void setSharedFlag(int flag, boolean set) {
+        byte b0 = this.spellData.get(SHARED_SPELL_FLAGS);
+        if (set) {
+            this.spellData.set(SHARED_SPELL_FLAGS, (byte)(b0 | 1 << flag));
+        } else {
+            this.spellData.set(SHARED_SPELL_FLAGS, (byte)(b0 & ~(1 << flag)));
+        }
+    }
+
+    public void setHasShard(boolean shard) {
+        this.setSharedFlag(FLAG_HAS_SHARD, shard);
+    }
+
+    public boolean hasShard() {
+        return this.getSharedFlag(FLAG_HAS_SHARD);
+    }
+
+    public void setStolen(boolean shard) {
+        this.setSharedFlag(FLAG_STOLEN, shard);
+    }
+
+    public boolean isStolen() {
+        return this.getSharedFlag(FLAG_STOLEN);
+    }
+
     /**
      * Saves data on recast spells.
      * @param compoundTag The save data tag
      * @return A compound tag with new save data
      */
     public @UnknownNullability CompoundTag saveData(CompoundTag compoundTag) {
-        if (this.fullRecast && !this.resetDuration)
+        if (this.fullRecast && !this.resetDuration.test(this.context))
             compoundTag.putInt("previous_duration", this.tickCount);
 
         return compoundTag;
@@ -490,7 +531,7 @@ public abstract class AbstractSpell implements GeoAnimatable, SpellDataHolder, F
      * @param nbt The saved data tag
      */
     public void loadData(CompoundTag nbt) {
-        if (this.fullRecast && !this.resetDuration)
+        if (this.fullRecast && !this.resetDuration.test(this.context))
             this.tickCount = nbt.getInt("previous_duration");
     }
 
@@ -526,8 +567,6 @@ public abstract class AbstractSpell implements GeoAnimatable, SpellDataHolder, F
         if (!this.level.isClientSide) {
             if (this.spellData.isDirty() || this.tickCount != 0 && this.tickCount % this.updateInterval == 0)
                 this.sendDirtySpellData();
-        } else {
-//            this.handleFXRemoval();
         }
     }
 
@@ -756,7 +795,7 @@ public abstract class AbstractSpell implements GeoAnimatable, SpellDataHolder, F
     }
 
     /**
-     * Hurts the entity entity, taking path level, potency, and magic resistance into account. Suitable for modded damage types.
+     * Hurts the entity, taking path level, potency, and magic resistance into account. Suitable for modded damage types.
      * @param ownerEntity The damage causing entity
      * @param targetEntity The hurt entity
      * @param damageType The damage type
@@ -870,8 +909,8 @@ public abstract class AbstractSpell implements GeoAnimatable, SpellDataHolder, F
      */
     private float getDamageAfterResistances(LivingEntity ownerEntity, LivingEntity targetEntity, ResourceKey<DamageType> damageType, float damageAmount) {
         var effects = SpellUtil.getSpellEffects(targetEntity);
-        float f = (float) (this.getModifiedDamage(ownerEntity, targetEntity, damageAmount) * (1.0F - effects.getMagicResistance()));
-        f *= (float) ownerEntity.getAttributeValue(SBAttributes.ATTACK_POWER);
+        float f = (float) (this.getModifiedDamage(ownerEntity, targetEntity, damageAmount) * ownerEntity.getAttributeValue(SBAttributes.ATTACK_POWER));
+        f *= (float) (1.0F - effects.getMagicResistance());
         var effect = effects.getEffectFromDamageType(damageType);
         return effect != null ? f * (1.0F - effect.getEntityResistance(targetEntity)) : f;
     }
@@ -901,8 +940,12 @@ public abstract class AbstractSpell implements GeoAnimatable, SpellDataHolder, F
         return livingEntity -> SpellUtil.IS_ALLIED.test(livingEntity, this.caster);
     }
 
+    public <T extends Entity> List<T> getNearbyEntities(Class<T> entityClass, Entity source, double range, Predicate<T> exclusiveTo) {
+        return this.level.getEntitiesOfClass(entityClass, this.getInflatedBB(source, range), exclusiveTo);
+    }
+
     public List<LivingEntity> getNearbyEntities(Entity source, double range, Predicate<LivingEntity> exclusiveTo) {
-        return this.level.getEntitiesOfClass(LivingEntity.class, this.getInflatedBB(source, range), exclusiveTo);
+        return this.getNearbyEntities(LivingEntity.class, source, range, exclusiveTo);
     }
 
     public List<LivingEntity> getNearbyEntities(Entity source, double range) {
@@ -937,25 +980,36 @@ public abstract class AbstractSpell implements GeoAnimatable, SpellDataHolder, F
         return this.getAlliedEntities(this.caster, range);
     }
 
+    protected void endIfEmpty(List<LivingEntity> entities, Predicate<LivingEntity> removeFromList) {
+        List<LivingEntity> toRemove = new ArrayList<>();
+        for (LivingEntity living : entities) {
+            if (removeFromList.test(living)) {
+                toRemove.add(living);
+            } else {
+
+            }
+        }
+    }
+
     /**
      * Increments the effect build up for ruin spells (or other registered damage types)
      * @param targetEntity The hurt entity
      * @param effect The effect type
      * @param amount The amount of damage dealt
      */
-    public void incrementEffect(LivingEntity targetEntity, BuildUpEffect effect, float amount) {
+    public boolean incrementEffect(LivingEntity targetEntity, BuildUpEffect effect, float amount) {
         var effects = SpellUtil.getSpellEffects(targetEntity);
-        effects.incrementBuildEffects(this.caster, effect, amount);
+        return effects.incrementBuildEffects(this.caster, effect, amount);
     }
 
-    protected void incrementEffect(LivingEntity targetEntity, ResourceKey<DamageType> key, float amount) {
+    protected boolean incrementEffect(LivingEntity targetEntity, ResourceKey<DamageType> key, float amount) {
         var effects = SpellUtil.getSpellEffects(targetEntity);
         BuildUpEffect effect = effects.getEffectFromDamageType(key);
 
         if (effect == null)
-            return;
+            return false;
 
-        this.incrementEffect(targetEntity, effect, amount);
+        return this.incrementEffect(targetEntity, effect, amount);
     }
 
 
@@ -1137,6 +1191,10 @@ public abstract class AbstractSpell implements GeoAnimatable, SpellDataHolder, F
         this.removeSkillBuff(livingEntity, skill.value());
     }
 
+    public void removeSkillBuff(LivingEntity livingEntity, Holder<Skill> skill, int iterations) {
+        this.removeSkillBuff(livingEntity, skill.value(), iterations);
+    }
+
     public void removeSkillBuff(LivingEntity livingEntity, SkillProvider skill) {
         var handler = SpellUtil.getSpellHandler(livingEntity);
         var buffs = handler.getBuffs().stream().filter(skillBuff -> skillBuff.isSkill(skill)).toList();
@@ -1149,7 +1207,7 @@ public abstract class AbstractSpell implements GeoAnimatable, SpellDataHolder, F
         this.removeSkillBuff(livingEntity, skill, buffs.size());
     }
 
-    private void removeSkillBuff(LivingEntity livingEntity, SkillProvider skill, int iterations) {
+    protected void removeSkillBuff(LivingEntity livingEntity, SkillProvider skill, int iterations) {
         if (livingEntity.level().isClientSide)
             return;
 
@@ -1251,13 +1309,13 @@ public abstract class AbstractSpell implements GeoAnimatable, SpellDataHolder, F
         float f = 1;
         for (var mutableModifier : skills.getModifiers()) {
             SpellModifier modifier = mutableModifier.getSpellModifier();
-            if (modifierType.equals(modifier.modifierType()) && modifier.spellPredicate().test(spellType(), target))
+            if (modifierType.equals(modifier.modifierType()) && modifier.spellPredicate().test(this, target))
                 f += mutableModifier.getModifiedAmount();
         }
         for (MobEffectInstance instance : livingEntity.getActiveEffects()) {
             if (!(instance.getEffect().value() instanceof SBEffect sbEffect)) continue;
             for (var modifier : sbEffect.getSpellModifiers()) {
-                if (modifierType.equals(modifier.modifierType()) && modifier.spellPredicate().test(spellType(), target))
+                if (modifierType.equals(modifier.modifierType()) && modifier.spellPredicate().test(this, target))
                     f += modifier.modifier();
             }
         }
@@ -1537,20 +1595,20 @@ public abstract class AbstractSpell implements GeoAnimatable, SpellDataHolder, F
         return findTeleportLocation(level, entity, pos, location);
     }
 
-    private Vec3 findTeleportLocation(Level level, LivingEntity entity, BlockPos pos, Vec3 vec3) {
+    protected Vec3 findTeleportLocation(Level level, LivingEntity entity, BlockPos pos, Vec3 vec3) {
         Vec3 offset = entity.getForward().normalize().multiply(entity.getBbWidth() / 3, 0, entity.getBbHeight() / 3);
         Vec3 bbImpact = vec3.subtract(offset);
 
         BlockHitResult result = level.clip(new ClipContext(Vec3.atBottomCenterOf(pos).add(0, 3, 0), Vec3.atBottomCenterOf(pos), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty()));
         double ledgeY = result.getLocation().y;
         boolean isAir = level.getBlockState(BlockPos.containing(pos.getX(), ledgeY, pos.getZ()).above()).isAir();
-        boolean isMiss = level.clip(new ClipContext(bbImpact, bbImpact.add(0, ledgeY - pos.getY(), 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, /*passThroughEntity ? CollisionContext.empty() : CollisionContext.of(entity)*/entity)).getType() == HitResult.Type.MISS;
+        boolean isMiss = level.clip(new ClipContext(bbImpact, bbImpact.add(0, ledgeY - pos.getY(), 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, entity)).getType() == HitResult.Type.MISS;
 
         if (isAir && isMiss && Math.abs(ledgeY - pos.getY()) <= 3) {
             return new Vec3(pos.getX() + .5, ledgeY + 0.001, pos.getZ() + .5);
         }
 
-        HitResult teleportResult = level.clip(new ClipContext(bbImpact, bbImpact.add(0, -entity.getBbHeight(), 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, /*passThroughEntity ? CollisionContext.empty() : CollisionContext.of(entity)*/entity));
+        HitResult teleportResult = level.clip(new ClipContext(bbImpact, bbImpact.add(0, -entity.getBbHeight(), 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, entity));
         return teleportResult.getLocation().add(0, 0.001, 0);
     }
 
@@ -1763,7 +1821,7 @@ public abstract class AbstractSpell implements GeoAnimatable, SpellDataHolder, F
     }
 
     /**
-     * Initializes spells data before activation. Will only activate the spell upon a successful cast condition.
+     * Initializes spell data before activation. Will only activate the spell upon a successful cast condition.
      * @param caster The casting living entity
      * @param level The current level
      * @param blockPos The block position the caster is in when the cast timer ends
@@ -1998,7 +2056,7 @@ public abstract class AbstractSpell implements GeoAnimatable, SpellDataHolder, F
         protected CastType castType = CastType.INSTANT;
         protected SoundEvent castSound;
         protected boolean fullRecast;
-        protected boolean resetDuration;
+        protected Predicate<SpellContext> resetDuration = (context) -> false;;
         protected BiPredicate<SpellContext, T> skipEndOnRecast = (context, spell) -> false;
         protected BiFunction<SpellContext, T, ResourceLocation> spellLayer = (context, spell) -> null;
         protected BiPredicate<SpellContext, T> negativeScaling = (context, spell) -> false;
@@ -2099,6 +2157,12 @@ public abstract class AbstractSpell implements GeoAnimatable, SpellDataHolder, F
          * @return The spells builder
          */
         public Builder<T> fullRecast(boolean resetDuration) {
+            this.fullRecast = true;
+            this.resetDuration = context -> resetDuration;
+            return this;
+        }
+
+        public Builder<T> fullRecast(Predicate<SpellContext> resetDuration) {
             this.fullRecast = true;
             this.resetDuration = resetDuration;
             return this;

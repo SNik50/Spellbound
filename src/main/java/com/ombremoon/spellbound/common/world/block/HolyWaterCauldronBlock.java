@@ -6,6 +6,7 @@ import com.ombremoon.spellbound.common.init.*;
 import com.ombremoon.spellbound.common.magic.api.Imbuement;
 import com.ombremoon.spellbound.common.world.item.PhialItem;
 import com.ombremoon.spellbound.main.CommonClass;
+import com.ombremoon.spellbound.util.EntityUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -51,7 +52,7 @@ public class HolyWaterCauldronBlock extends LayeredCauldronBlock {
 
     @Override
     protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
-        if (!entity.getType().is(EntityTypeTags.UNDEAD)) {
+        if (!EntityUtil.isUndead(entity)) {
             super.entityInside(state, level, pos, entity);
         } else if (this.isEntityInsideContent(state, pos, entity)) {
             this.hurtUndead(entity);

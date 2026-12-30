@@ -40,7 +40,7 @@ public class SBEntities {
 
     //Spells
     public static final Supplier<EntityType<Fireball>> FIREBALL = registerEntity("fireball", Fireball::new, 0.5F, 0.5F);
-    public static final Supplier<EntityType<FireRing>> FIRE_RING = registerEntity("fire_ring", FireRing::new, 7.0F, 2.0F);
+    public static final Supplier<EntityType<FireRing>> FIRE_RING = registerEntity("fire_ring", FireRing::new, 7.0F, 1.95F);
     public static final Supplier<EntityType<SolarRay>> SOLAR_RAY = registerEntity("solar_ray", SolarRay::new, 0.5F, 1.7F);
     public static final Supplier<EntityType<ShatteringCrystal>> SHATTERING_CRYSTAL = registerEntity("shattering_crystal", ShatteringCrystal::new, 1.2F, 2.5F);
     public static final Supplier<EntityType<IceBolt>> ICE_BOLT = registerEntity("ice_bolt", IceBolt::new, 0.5F, 0.5F);
@@ -54,6 +54,7 @@ public class SBEntities {
     public static final Supplier<EntityType<WildMushroom>> MUSHROOM = registerEntity("wild_mushroom", WildMushroom::new, 0.9F, 0.9F);
     public static final Supplier<EntityType<SacredBlade>> SACRED_BLADE = registerEntity("sacred_blade", SacredBlade::new, 2.5F, 0.5F);
     public static final Supplier<EntityType<GoldenDart>> GOLDEN_DART = registerEntity("golden_dart", GoldenDart::new, 0.5F, 0.5F, 1);
+    public static final Supplier<EntityType<SacredGround>> SACRED_GROUND = registerEntity("sacred_ground", SacredGround::new, 7.0F, 1.95F);
     public static final Supplier<EntityType<HealingBlossom>> HEALING_BLOSSOM = registerEntity("healing_blossom", HealingBlossom::new, 0.9F, 0.9F);
     public static final Supplier<EntityType<CursedRune>> CURSED_RUNE = registerEntity("cursed_rune", CursedRune::new, 1.9F, 0.2F);
     public static final Supplier<EntityType<ShadowVeil>> SHADOW_VEIL = registerEntity("shadow_veil", ShadowVeil::new, 5.4F, 5.9F);

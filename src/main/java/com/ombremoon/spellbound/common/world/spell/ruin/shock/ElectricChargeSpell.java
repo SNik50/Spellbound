@@ -35,6 +35,7 @@ import java.util.Set;
 public class ElectricChargeSpell extends AnimatedSpell {
     private static final SpellDataKey<Integer> DISCHARGE_TICK = SyncedSpellData.registerDataKey(ElectricChargeSpell.class, SBDataTypes.INT.get());
     private static final ResourceLocation HIGH_VOLTAGE = CommonClass.customLocation("high_voltage");
+
     public static Builder<ElectricChargeSpell> createElectricChargeBuilder() {
         return createSimpleSpellBuilder(ElectricChargeSpell.class)
                 .duration(200)

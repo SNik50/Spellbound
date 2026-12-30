@@ -1,5 +1,6 @@
 package com.ombremoon.spellbound.mixin;
 
+import com.ombremoon.spellbound.common.magic.ISpellCaster;
 import com.ombremoon.spellbound.common.magic.acquisition.deception.PuzzleDungeonData;
 import com.ombremoon.spellbound.common.magic.api.buff.SpellEventListener;
 import com.ombremoon.spellbound.common.magic.api.events.PlayerAttackEvent;
@@ -17,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Player.class)
-public abstract class PlayerMixin {
+public class PlayerMixin implements ISpellCaster {
 
     @Inject(method = "blockActionRestricted", at = @At("RETURN"), cancellable = true)
     private void blockActionRestricted(Level level, BlockPos pos, GameType gameMode, CallbackInfoReturnable<Boolean> cir) {

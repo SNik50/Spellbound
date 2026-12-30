@@ -338,7 +338,7 @@ public class DolphinsFinSpell extends AnimatedSpell implements RadialSpell {
                 if (context.hasSkill(SBSkills.KELP_VEIL)) {
                     if (!handler.isMoving()) {
                         this.kelpVeilTicks++;
-                        if (this.kelpVeilTicks >= 40 && !context.hasSkillBuff(SBSkills.KELP_VEIL)) {
+                        if (this.kelpVeilTicks >= 40) {
                             int duration = this.getRemainingTime();
                             if (!handler.isInvisible()) {
                                 this.addSkillBuff(

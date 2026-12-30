@@ -198,8 +198,8 @@ public class SummonWolfPackSpell extends SummonSpell implements RadialSpell, Cha
         LivingEntity caster = context.getCaster();
         Level level = context.getLevel();
         if (!level.isClientSide) {
-            if (context.hasSkill(SBSkills.LONE_WOLF)) {
-                this.removeSkillBuff(caster, SBSkills.LONE_WOLF.value());
+            if (this.isChoice(SBSkills.LONE_WOLF)) {
+                this.removeSkillBuff(caster, SBSkills.LONE_WOLF);
             }
         }
     }

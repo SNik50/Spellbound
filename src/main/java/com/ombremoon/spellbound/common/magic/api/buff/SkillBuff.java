@@ -223,7 +223,8 @@ public record SkillBuff<T>(SkillProvider skill, ResourceLocation id, BuffCategor
         } else if (!(obj instanceof SkillBuff<?> skillBuff)) {
             return false;
         } else {
-            return this.isSkill(skillBuff.skill) && this.isType(skillBuff) && this.id.equals(skillBuff.id);
+            return this.isSkill(skillBuff.skill) && this.isType(skillBuff) && this.id.equals(skillBuff.id) && this.object.equals(skillBuff.object);
+//            return this.isSkill(skillBuff.skill) && this.isType(skillBuff) && this.id.equals(skillBuff.id);
         }
     }
 

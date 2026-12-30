@@ -295,6 +295,7 @@ public class SBBlocks {
     );
     public static final Supplier<Block> HOLY_WATER_CAULDRON = registerBlock("holy_water_cauldron", () -> new HolyWaterCauldronBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON).lightLevel(state -> 10)), false);
     public static final Supplier<Block> CURSED_WATER_CAULDRON = registerBlock("cursed_water_cauldron", () -> new CursedWaterCauldronBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON)), false);
+    public static final Supplier<Block> BLIGHTED_SOIL = registerBlock("blighted_soil", () -> new BlightedSoilBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(0.5F).sound(SoundType.GRAVEL)));
 
     public static final Supplier<Block> GREEN_SPORE_BLOCK = registerBlock("green_spore_block", () -> new SporeBlock(blockProperties()));
     public static final Supplier<Block> GREEN_SPORE_SLAB = registerBlock("green_spore_slab", () -> new SporeSlabBlock(blockProperties()));

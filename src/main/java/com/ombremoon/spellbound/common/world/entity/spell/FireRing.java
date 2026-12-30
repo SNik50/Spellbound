@@ -1,5 +1,6 @@
 package com.ombremoon.spellbound.common.world.entity.spell;
 
+import com.google.common.collect.ImmutableList;
 import com.lowdragmc.photon.client.fx.EntityEffectExecutor;
 import com.ombremoon.spellbound.client.photon.EffectBuilder;
 import com.ombremoon.spellbound.client.photon.converter.EffectData;
@@ -16,6 +17,8 @@ import com.ombremoon.spellbound.common.world.spell.ruin.fire.FireRingSpell;
 import com.ombremoon.spellbound.main.CommonClass;
 import com.ombremoon.spellbound.util.SpellUtil;
 import it.unimi.dsi.fastutil.ints.Int2IntArrayMap;
+import it.unimi.dsi.fastutil.ints.IntArrayList;
+import it.unimi.dsi.fastutil.ints.IntList;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -37,7 +40,7 @@ import java.util.Set;
 public class FireRing extends VFXSpellEntity<FireRingSpell> {
     public static final EntityDataAccessor<Boolean> EXPANDING_PYRE = SynchedEntityData.defineId(FireRing.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Float> RING_SCALE = SynchedEntityData.defineId(FireRing.class, EntityDataSerializers.FLOAT);
-    private final Int2IntArrayMap entitiesInRing = new Int2IntArrayMap();
+    private final IntList entitiesInRing = new IntArrayList();
 
     public FireRing(EntityType<?> entityType, Level level) {
         super(entityType, level);
@@ -54,15 +57,17 @@ public class FireRing extends VFXSpellEntity<FireRingSpell> {
     protected EffectBuilder<?> getEffect() {
         double scale = this.isExpanded() ? 1.7 : 1;
         return EffectBuilder.Entity.of(this.getEffectLocation(), this.getId(), EntityEffectExecutor.AutoRotate.NONE)
-                .setScale(scale, scale, scale)
-                .setOffset(0, -1.65, 0);
+                .setScale(scale, 1, scale)
+                .setOffset(0, -this.getEyeHeight() + 0.1, 0);
     }
 
     @Override
     protected ResourceLocation getEffectLocation() {
+        FireRingSpell spell = this.getOrCreateSpell();
         String vfx = "fire_ring";
-        if (spell.isChoice(SBSkills.CONVERGING_INFERNO))
+        if (spell != null && spell.isChoice(SBSkills.CONVERGING_INFERNO))
             vfx = "fire_ring_closing";
+
         return CommonClass.customLocation(vfx);
     }
 
@@ -94,26 +99,9 @@ public class FireRing extends VFXSpellEntity<FireRingSpell> {
                 }
             }
 
-            List<Entity> list = this.level().getEntitiesOfClass(Entity.class, ringBox, this::entityInRing);
-            for (Entity entity : list) {
-                int id = entity.getId();
-                if (!this.entitiesInRing.containsKey(id)) {
-                    this.entitiesInRing.put(entity.getId(), entity.tickCount);
-
-                    if (entity instanceof LivingEntity living) {
-                        spell.addRingEffects(context, living, this);
-                    }
-
-                    if (context.hasSkill(SBSkills.ASHEN_AEGIS) && entity instanceof Projectile projectile && !spell.isAllied(projectile.getOwner())) {
-                        this.triggerSpellFX(EffectData.Entity.of(CommonClass.customLocation("ash"), entity.getId(), EntityEffectExecutor.AutoRotate.NONE));
-                        projectile.discard();
-
-                    }
-                }
-            }
-
+            this.captureEntities(spell, ringBox);
             Set<Integer> toRemove = new HashSet<>();
-            for (int i : this.entitiesInRing.keySet()) {
+            for (int i : this.entitiesInRing) {
                 Entity entity = this.level().getEntity(i);
                 if (entity == null || !entity.isAlive() || !this.entityInRing(entity)) {
                     toRemove.add(i);
@@ -142,11 +130,11 @@ public class FireRing extends VFXSpellEntity<FireRingSpell> {
 
     @Override
     public EntityDimensions getDimensions(Pose pose) {
+        EntityDimensions dimensions = super.getDimensions(pose);
         if (this.isExpanded()) {
-            return EntityDimensions.scalable(11.0F * this.getEntityData().get(RING_SCALE), 2.0F);
+            return EntityDimensions.scalable(11.0F * this.getEntityData().get(RING_SCALE), dimensions.height());
         }
 
-        EntityDimensions dimensions = super.getDimensions(pose);
         return EntityDimensions.scalable(dimensions.width() * this.getEntityData().get(RING_SCALE), dimensions.height());
     }
 
@@ -158,9 +146,37 @@ public class FireRing extends VFXSpellEntity<FireRingSpell> {
         }
     }
 
+    public void captureEntities(FireRingSpell spell, AABB bounds) {
+        SpellContext context = spell.getContext();
+        List<Entity> list = this.level().getEntitiesOfClass(Entity.class, bounds, this::entityInRing);
+        for (Entity entity : list) {
+            int id = entity.getId();
+            if (!this.entitiesInRing.contains(id)) {
+                this.entitiesInRing.add(entity.getId());
+
+                if (entity instanceof LivingEntity living) {
+                    spell.addRingEffects(context, living, this);
+                }
+
+                if (context.hasSkill(SBSkills.ASHEN_AEGIS) && entity instanceof Projectile projectile && !spell.isAllied(projectile.getOwner())) {
+                    this.triggerSpellFX(EffectData.Entity.of(CommonClass.customLocation("ash"), entity.getId(), EntityEffectExecutor.AutoRotate.NONE));
+                    this.level().playSound(
+                            null,
+                            entity.blockPosition(),
+                            SoundEvents.FIRE_EXTINGUISH,
+                            SoundSource.BLOCKS,
+                            0.5F,
+                            2.6F + (this.level().random.nextFloat() - this.level().random.nextFloat()) * 0.8F
+                    );
+                    projectile.discard();
+                }
+            }
+        }
+    }
+
     public boolean entityNearRing(Entity entity) {
         double distSqr = this.distanceToSqr(entity);
-        double radius = this.getBoundingBox().getXsize() / 2.0 - 1.0;
+        double radius = this.getBoundingBox().getXsize() / 2.0 - 3.0;
         return distSqr >= Mth.square(radius);
     }
 
@@ -191,8 +207,8 @@ public class FireRing extends VFXSpellEntity<FireRingSpell> {
         }
     }
 
-    public Set<Integer> getEntitiesInRing() {
-        return this.entitiesInRing.keySet();
+    public List<Integer> getEntitiesInRing() {
+        return ImmutableList.copyOf(this.entitiesInRing);
     }
 
     public boolean isExpanded() {

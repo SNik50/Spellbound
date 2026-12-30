@@ -188,8 +188,7 @@ public class IceSkateSpell extends ChanneledSpell {
                                         40
                                 );
 
-                                var effects = SpellUtil.getSpellEffects(target);
-                                effects.incrementBuildEffects(caster, BuildUpEffect.FROST, potency(5) * cleatCharges);
+                                this.incrementEffect(target, BuildUpEffect.FROST, potency(5) * cleatCharges);
                             }
                             this.removeSkillBuff(caster, SBSkills.CRYSTAL_CLEATS);
                         });

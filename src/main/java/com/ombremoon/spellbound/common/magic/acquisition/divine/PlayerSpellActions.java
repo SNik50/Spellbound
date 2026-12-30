@@ -11,6 +11,7 @@ import com.ombremoon.spellbound.common.init.SBTags;
 import com.ombremoon.spellbound.common.magic.acquisition.guides.page_scraps.PageScrapManager;
 import com.ombremoon.spellbound.main.Constants;
 import com.ombremoon.spellbound.common.init.SBTriggers;
+import com.ombremoon.spellbound.util.EntityUtil;
 import com.ombremoon.spellbound.util.Loggable;
 import com.ombremoon.spellbound.util.SpellUtil;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
@@ -261,7 +262,7 @@ public class PlayerSpellActions implements INBTSerializable<CompoundTag>, Loggab
             PlayerSpellActions actions = SpellUtil.getSpellHandler(player).getSpellActions();
             SBTriggers.PLAYER_KILL.get().trigger(player, livingEntity, source, 0);
 
-            if (livingEntity.getType().is(EntityTypeTags.UNDEAD)) {
+            if (EntityUtil.isUndead(livingEntity)) {
                 if (player.tickCount > actions.undeadKillTick + 200 || actions.undeadKilled > 10) {
                     actions.undeadKilled = 1;
                 } else {

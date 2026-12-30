@@ -53,8 +53,7 @@ public class SpectralWolf extends SummonedWolf {
             }
 
             if (context.hasSkill(SBSkills.SHARP_CLAWS)) {
-                var effects = SpellUtil.getSpellEffects(living);
-                effects.incrementBuildEffects(this, BuildUpEffect.BLEED, 7 + context.getSpellLevel());
+                spell.incrementEffect(living, BuildUpEffect.BLEED, 7 + context.getSpellLevel());
             }
         }
 

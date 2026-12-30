@@ -129,6 +129,7 @@ public class ClientEvents {
         event.registerEntityRenderer(SBEntities.MUSHROOM.get(), GenericSpellRenderer::new);
         event.registerEntityRenderer(SBEntities.SACRED_BLADE.get(), VFXProjectileRenderer::new);
         event.registerEntityRenderer(SBEntities.GOLDEN_DART.get(), VFXProjectileRenderer::new);
+        event.registerEntityRenderer(SBEntities.SACRED_GROUND.get(), VFXSpellRenderer::new);
         event.registerEntityRenderer(SBEntities.HEALING_BLOSSOM.get(), HealingBlossomRenderer::new);
         event.registerEntityRenderer(SBEntities.CURSED_RUNE.get(), CursedRuneRenderer::new);
         event.registerEntityRenderer(SBEntities.SHADOW_VEIL.get(), VFXSpellRenderer::new);
@@ -155,10 +156,10 @@ public class ClientEvents {
         event.registerEntityRenderer(SBEntities.CAT.get(), CatRenderer::new);
         event.registerEntityRenderer(SBEntities.OWL.get(), GenericLivingEntityRenderer::new);
 
-        event.registerBlockEntityRenderer(SBBlockEntities.VALKY_STATUE.get(), ValkyrStatueRenderer::new);
+        event.registerBlockEntityRenderer(SBBlockEntities.TRANSFIGURATION_DISPLAY.get(), TransfigurationDisplayRenderer::new);
         event.registerBlockEntityRenderer(SBBlockEntities.RUNE.get(), RuneBlockRenderer::new);
         event.registerBlockEntityRenderer(SBBlockEntities.SUMMON_PORTAL.get(), SummonPortalRenderer::new);
-        event.registerBlockEntityRenderer(SBBlockEntities.TRANSFIGURATION_DISPLAY.get(), TransfigurationDisplayRenderer::new);
+        event.registerBlockEntityRenderer(SBBlockEntities.VALKY_STATUE.get(), ValkyrStatueRenderer::new);
         event.registerBlockEntityRenderer(SBBlockEntities.DARK_ALTAR.get(), DarkAltarRenderer::new);
     }
 

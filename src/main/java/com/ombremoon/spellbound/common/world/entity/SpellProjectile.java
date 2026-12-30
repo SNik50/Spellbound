@@ -3,10 +3,12 @@ package com.ombremoon.spellbound.common.world.entity;
 import com.ombremoon.spellbound.client.photon.EffectCache;
 import com.ombremoon.spellbound.common.init.SBEntityDataSerializers;
 import com.ombremoon.spellbound.common.init.SBSpells;
+import com.ombremoon.spellbound.common.magic.ISpellCaster;
 import com.ombremoon.spellbound.common.magic.SpellHandler;
 import com.ombremoon.spellbound.common.magic.api.SpellType;
 import com.ombremoon.spellbound.common.magic.api.AbstractSpell;
 import com.ombremoon.spellbound.common.magic.skills.SkillHolder;
+import com.ombremoon.spellbound.common.world.entity.spell.ElectricOrb;
 import com.ombremoon.spellbound.main.Constants;
 import com.ombremoon.spellbound.util.SpellUtil;
 import com.ombremoon.spellbound.util.math.SplineController;
@@ -43,6 +45,7 @@ public abstract class SpellProjectile<T extends AbstractSpell> extends Projectil
     private static final EntityDataAccessor<Integer> HOMING_TARGET_ID = SynchedEntityData.defineId(SpellProjectile.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Byte> PIERCE_LEVEL = SynchedEntityData.defineId(SpellProjectile.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<SplineController> SPLINE = SynchedEntityData.defineId(SpellProjectile.class, SBEntityDataSerializers.SPLINE_CONTROLLER.get());
+    private static final EntityDataAccessor<Integer> ANIMATION_TICKS = SynchedEntityData.defineId(SpellProjectile.class, EntityDataSerializers.INT);
     protected static final String CONTROLLER = "controller";
     protected T spell;
     protected SpellHandler handler;
@@ -72,6 +75,7 @@ public abstract class SpellProjectile<T extends AbstractSpell> extends Projectil
         builder.define(HOMING_TARGET_ID, -1);
         builder.define(PIERCE_LEVEL, (byte) 0);
         builder.define(SPLINE, SplineController.empty());
+        builder.define(ANIMATION_TICKS, 0);
     }
 
     @Override
@@ -82,6 +86,8 @@ public abstract class SpellProjectile<T extends AbstractSpell> extends Projectil
         SpellType<?> spellType = this.getSpellType();
         if (!spellType.isEmpty())
             compound.putString("SpellType", spellType.toString());
+
+        compound.putInt("animationTicks", this.getAnimationTicks());
     }
 
     @Override
@@ -91,6 +97,8 @@ public abstract class SpellProjectile<T extends AbstractSpell> extends Projectil
 
         if (compound.contains("SpellType", 8))
             this.setSpellType(SBSpells.REGISTRY.get(ResourceLocation.tryParse(compound.getString("SpellType"))));
+
+        this.setAnimationTicks(compound.getInt("animationTicks"));
     }
 
     @Override
@@ -108,31 +116,31 @@ public abstract class SpellProjectile<T extends AbstractSpell> extends Projectil
         if (canHome) {
             if (flag) {
                 Vec3 trajectoryGravity = spline.getGravityAtPosition(this.position());
+//                this.setDeltaMovement(vec3.add(trajectoryGravity));
                 vec3 = vec3.add(trajectoryGravity);
             } else if (this.isHoming()) {
                 Entity entity = this.getHomingTarget();
-                Vec3 vec31 = entity.position().add(0.0, entity.getBbHeight() / 2, 0.0).subtract(this.position());
+                Vec3 vec31 = entity.getBoundingBox().getCenter().subtract(this.position());
                 vec3 = vec31.normalize();
-                this.setDeltaMovement(vec3.scale(this.getHomingSpeed()));
-//                log("Homing");
             }
+
+            this.setDeltaMovement(vec3.scale(this.getHomingSpeed()));
         }
         
         HitResult hitresult = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
         if (hitresult.getType() != HitResult.Type.MISS && !EventHooks.onProjectileImpact(this, hitresult))
             this.hitTargetOrDeflectSelf(hitresult);
-        double d0 = this.getX() + vec3.x;
-        double d1 = this.getY() + vec3.y;
-        double d2 = this.getZ() + vec3.z;
+        Vec3 vec32 = this.getDeltaMovement();
+        double d0 = this.getX() + vec32.x;
+        double d1 = this.getY() + vec32.y;
+        double d2 = this.getZ() + vec32.z;
         this.updateRotation();
 
-//        if (!this.isHoming()) {
-            float f = 0.99F;
-            if (this.isInWaterOrBubble()) {
-                f = 0.89F;
-            }
-            this.setDeltaMovement(vec3.scale(f).scale(this.getHomingSpeed()));
-//        }
+        float f = 0.99F;
+        if (this.isInWaterOrBubble()) {
+            f = 0.89F;
+        }
+        this.setDeltaMovement(vec32.scale(f));
 
         if (!flag)
             this.applyGravity();
@@ -205,9 +213,10 @@ public abstract class SpellProjectile<T extends AbstractSpell> extends Projectil
     }
 
     protected void initializeClientEntity() {
-        if (this.getOwner() instanceof Player player /*or instanceof SpellCaster*/) {
-            this.handler = SpellUtil.getSpellHandler(player);
-            this.skills = SpellUtil.getSkills(player);
+        if (this.getOwner() instanceof ISpellCaster spellCaster) {
+            LivingEntity caster = spellCaster.getCaster();
+            this.handler = SpellUtil.getSpellHandler(caster);
+            this.skills = SpellUtil.getSkills(caster);
             this.getOrCreateSpell();
             this.clientInit = true;
         }
@@ -292,6 +301,18 @@ public abstract class SpellProjectile<T extends AbstractSpell> extends Projectil
      */
     public SplineController getSplineController() {
         return this.entityData.get(SPLINE);
+    }
+
+    protected int getAnimationTicks() {
+        return this.entityData.get(ANIMATION_TICKS);
+    }
+
+    protected void setAnimationTicks(int ticks) {
+        this.entityData.set(ANIMATION_TICKS, ticks);
+    }
+
+    protected void incrementAnimationTicks() {
+        this.setAnimationTicks(this.getAnimationTicks() + 1);
     }
 
     @Override

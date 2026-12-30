@@ -4,6 +4,7 @@ import com.ombremoon.spellbound.client.photon.EffectCache;
 import com.ombremoon.spellbound.client.photon.converter.EffectData;
 import com.ombremoon.spellbound.common.init.SBEntityDataSerializers;
 import com.ombremoon.spellbound.common.init.SBSpells;
+import com.ombremoon.spellbound.common.magic.ISpellCaster;
 import com.ombremoon.spellbound.common.magic.SpellHandler;
 import com.ombremoon.spellbound.common.magic.api.SpellType;
 import com.ombremoon.spellbound.common.magic.api.AbstractSpell;
@@ -130,17 +131,19 @@ public abstract class SpellEntity<T extends AbstractSpell> extends Entity implem
 
     @Override
     public void onAddedToLevel() {
-        if (this.getSummoner() instanceof Player player /*or instanceof SpellCaster*/) {
-            this.handler = SpellUtil.getSpellHandler(player);
-            this.skills = SpellUtil.getSkills(player);
+        if (this.getSummoner() instanceof ISpellCaster spellCaster) {
+            LivingEntity caster = spellCaster.getCaster();
+            this.handler = SpellUtil.getSpellHandler(caster);
+            this.skills = SpellUtil.getSkills(caster);
         }
         super.onAddedToLevel();
     }
 
     protected void initializeClientEntity() {
-        if (this.getSummoner() instanceof Player player /*or instanceof SpellCaster*/) {
-            this.handler = SpellUtil.getSpellHandler(player);
-            this.skills = SpellUtil.getSkills(player);
+        if (this.getSummoner() instanceof ISpellCaster spellCaster) {
+            LivingEntity caster = spellCaster.getCaster();
+            this.handler = SpellUtil.getSpellHandler(caster);
+            this.skills = SpellUtil.getSkills(caster);
             this.getOrCreateSpell();
             this.clientInit = true;
         }

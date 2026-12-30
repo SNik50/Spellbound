@@ -212,7 +212,7 @@ public class SBSpells {
                     SBSkills.PROTECTIVE_WARD, SBSkills.INQUISITION, SBSkills.LINGERING_LIGHT, SBSkills.ABSOLUTION,
                     SBSkills.CONDEMN, SBSkills.STRENGTH_FROM_WITHIN, SBSkills.JUDGEMENT));
     public static final Supplier<SpellType<SapLifeSpell>> SAP_LIFE = registerSpell("sap_life", darkDivineBuilder(SpellMastery.APPRENTICE, SapLifeSpell::new)
-            .skills(SBSkills.SAP_LIFE, SBSkills.DEFORESTATION, SBSkills.COMPOST, SBSkills.ROTTING_HEART,
+            .skills(SBSkills.SAP_LIFE, SBSkills.DEFORESTATION, SBSkills.WITHERED, SBSkills.ROTTING_HEART,
                     SBSkills.BLIGHTED_SOIL, SBSkills.PESTILENCE, SBSkills.BIO_FUEL, SBSkills.BLACK_LUNG,
                     SBSkills.OVERCHARGE, SBSkills.EXTINCTION, SBSkills.RAVENOUS));
     public static final Supplier<SpellType<HealingBlossomSpell>> HEALING_BLOSSOM = registerSpell("healing_blossom", divineBuilder(SpellMastery.EXPERT, HealingBlossomSpell::new)
