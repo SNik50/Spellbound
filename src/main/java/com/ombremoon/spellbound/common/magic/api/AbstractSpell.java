@@ -100,6 +100,7 @@ public abstract class AbstractSpell implements GeoAnimatable, SpellDataHolder, F
     protected static final SpellDataKey<Byte> SHARED_SPELL_FLAGS = SyncedSpellData.registerDataKey(AbstractSpell.class, SBDataTypes.BYTE.get());
     protected static final SpellDataKey<BlockPos> CAST_POS = SyncedSpellData.registerDataKey(AbstractSpell.class, SBDataTypes.BLOCK_POS.get());
     protected static final int FLAG_HAS_SHARD = 0;
+    protected static final int FLAG_STOLEN = 1;
     protected static final float SPELL_LEVEL_DAMAGE_MODIFIER = 0.25F;
     protected static final float PATH_LEVEL_DAMAGE_MODIFIER = 0.5F;
     protected static final float PATH_MANA_MODIFIER = 0.3F;
@@ -409,6 +410,10 @@ public abstract class AbstractSpell implements GeoAnimatable, SpellDataHolder, F
         return this.spellType().getSubPath();
     }
 
+    public SpellPath getIdentifiablePath() {
+        return this.spellType().getIdentifiablePath();
+    }
+
     /**
      * Returns the {@link SpellContext} for the path
      * @return The casting specific spells context
@@ -499,6 +504,14 @@ public abstract class AbstractSpell implements GeoAnimatable, SpellDataHolder, F
 
     public boolean hasShard() {
         return this.getSharedFlag(FLAG_HAS_SHARD);
+    }
+
+    public void setStolen(boolean shard) {
+        this.setSharedFlag(FLAG_STOLEN, shard);
+    }
+
+    public boolean isStolen() {
+        return this.getSharedFlag(FLAG_STOLEN);
     }
 
     /**
@@ -1296,13 +1309,13 @@ public abstract class AbstractSpell implements GeoAnimatable, SpellDataHolder, F
         float f = 1;
         for (var mutableModifier : skills.getModifiers()) {
             SpellModifier modifier = mutableModifier.getSpellModifier();
-            if (modifierType.equals(modifier.modifierType()) && modifier.spellPredicate().test(spellType(), target))
+            if (modifierType.equals(modifier.modifierType()) && modifier.spellPredicate().test(this, target))
                 f += mutableModifier.getModifiedAmount();
         }
         for (MobEffectInstance instance : livingEntity.getActiveEffects()) {
             if (!(instance.getEffect().value() instanceof SBEffect sbEffect)) continue;
             for (var modifier : sbEffect.getSpellModifiers()) {
-                if (modifierType.equals(modifier.modifierType()) && modifier.spellPredicate().test(spellType(), target))
+                if (modifierType.equals(modifier.modifierType()) && modifier.spellPredicate().test(this, target))
                     f += modifier.modifier();
             }
         }
@@ -1589,13 +1602,13 @@ public abstract class AbstractSpell implements GeoAnimatable, SpellDataHolder, F
         BlockHitResult result = level.clip(new ClipContext(Vec3.atBottomCenterOf(pos).add(0, 3, 0), Vec3.atBottomCenterOf(pos), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty()));
         double ledgeY = result.getLocation().y;
         boolean isAir = level.getBlockState(BlockPos.containing(pos.getX(), ledgeY, pos.getZ()).above()).isAir();
-        boolean isMiss = level.clip(new ClipContext(bbImpact, bbImpact.add(0, ledgeY - pos.getY(), 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, /*passThroughEntity ? CollisionContext.empty() : CollisionContext.of(entity)*/entity)).getType() == HitResult.Type.MISS;
+        boolean isMiss = level.clip(new ClipContext(bbImpact, bbImpact.add(0, ledgeY - pos.getY(), 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, entity)).getType() == HitResult.Type.MISS;
 
         if (isAir && isMiss && Math.abs(ledgeY - pos.getY()) <= 3) {
             return new Vec3(pos.getX() + .5, ledgeY + 0.001, pos.getZ() + .5);
         }
 
-        HitResult teleportResult = level.clip(new ClipContext(bbImpact, bbImpact.add(0, -entity.getBbHeight(), 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, /*passThroughEntity ? CollisionContext.empty() : CollisionContext.of(entity)*/entity));
+        HitResult teleportResult = level.clip(new ClipContext(bbImpact, bbImpact.add(0, -entity.getBbHeight(), 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, entity));
         return teleportResult.getLocation().add(0, 0.001, 0);
     }
 

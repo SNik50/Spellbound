@@ -61,7 +61,6 @@ public class SpellSelectScreen extends Screen {
                         return false;
 
                     SpellType<?> spellType = this.getSpellType();
-                    AbstractSpell spell = spellType.createSpell();
                     handler.setSelectedSpell(spellType);
                     PayloadHandler.setSpell(spellType);
                     radialMenu.close();

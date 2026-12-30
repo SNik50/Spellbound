@@ -61,7 +61,9 @@ public class SacredGroundSpell extends AnimatedSpell {
                 ground.captureEntities(this, ground.getBoundingBox());
             });
 
-            context.useCatalyst(SBItems.HOLY_SHARD.get(), this);
+            if (context.hasSkill(SBSkills.JUDGEMENT)) {
+                context.useCatalyst(SBItems.HOLY_SHARD.get(), this);
+            }
         }
     }
 

@@ -206,7 +206,14 @@ public class SpellHandler implements INBTSerializable<CompoundTag>, Loggable {
 
         if (this.caster instanceof Player) {
             this.attacker.tick();
+            if (level.isClientSide) {
+//                log(this.caster.getYRot());
+            }
         }
+
+//        if (this.caster instanceof Husk && !level.isClientSide) {
+//            log(this.caster.getViewVector(1.0F));
+//        }
     }
 
     public void onPlayerSpawn(Player player) {

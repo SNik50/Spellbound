@@ -3,6 +3,7 @@ package com.ombremoon.spellbound.common.world.entity;
 import com.ombremoon.spellbound.client.photon.EffectCache;
 import com.ombremoon.spellbound.common.init.SBEntityDataSerializers;
 import com.ombremoon.spellbound.common.init.SBSpells;
+import com.ombremoon.spellbound.common.magic.ISpellCaster;
 import com.ombremoon.spellbound.common.magic.SpellHandler;
 import com.ombremoon.spellbound.common.magic.api.SpellType;
 import com.ombremoon.spellbound.common.magic.api.AbstractSpell;
@@ -212,9 +213,10 @@ public abstract class SpellProjectile<T extends AbstractSpell> extends Projectil
     }
 
     protected void initializeClientEntity() {
-        if (this.getOwner() instanceof Player player /*or instanceof SpellCaster*/) {
-            this.handler = SpellUtil.getSpellHandler(player);
-            this.skills = SpellUtil.getSkills(player);
+        if (this.getOwner() instanceof ISpellCaster spellCaster) {
+            LivingEntity caster = spellCaster.getCaster();
+            this.handler = SpellUtil.getSpellHandler(caster);
+            this.skills = SpellUtil.getSkills(caster);
             this.getOrCreateSpell();
             this.clientInit = true;
         }

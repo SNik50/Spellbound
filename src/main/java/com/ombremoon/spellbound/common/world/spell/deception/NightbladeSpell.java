@@ -24,6 +24,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -46,7 +47,12 @@ public class NightbladeSpell extends ImbuementSpell {
     public static Builder<NightbladeSpell> createNightbladeBuilder() {
         return createImbuementSpellBuilder(NightbladeSpell.class)
                 .requiresCharges()
-                .duration(200);
+                .duration(200)
+                .imbuementEffect((context, spell) -> {
+                    LivingEntity caster = context.getCaster();
+                    return EffectData.Entity.of(CommonClass.customLocation("nightblade_cast"),
+                            caster.getId(), EntityEffectExecutor.AutoRotate.NONE).setOffset(0, -caster.getEyeHeight(), 0);
+                });
     }
     private float bonusDamage;
 
@@ -101,13 +107,10 @@ public class NightbladeSpell extends ImbuementSpell {
                     SpellEventListener.Events.DEALT_DAMAGE_PRE,
                     NIGHTBLADE_PRE,
                     pre -> {
-                        if (pre.getTarget() instanceof LivingEntity target) {
-                            DamageSource damageSource = pre.getSource();
-                            if (damageSource instanceof SpellDamageSource spellSource) {
-                                boolean isBehind = this.isAttackFromBehind(target, spellSource);
-                                if (isBehind && context.hasSkill(SBSkills.UNEXPECTED)) {
-                                    spellSource.addDamageInstance(DamageInstance.of(SBDamageTypes.SB_GENERIC, this.bonusDamage));
-                                }
+                        DamageSource source = pre.getSource();
+                        if (this.isHoldingImbuement(caster) && source.is(DamageTypes.PLAYER_ATTACK) && pre.getTarget() instanceof LivingEntity target) {
+                            if (context.hasSkill(SBSkills.UNEXPECTED) && this.isAttackFromBehind(target, source) && source instanceof SpellDamageSource spellSource) {
+                                spellSource.addDamageInstance(DamageInstance.of(SBDamageTypes.SB_GENERIC, this.bonusDamage));
                             }
 
                             if (context.hasSkill(SBSkills.THROAT_SLIT) ) {
@@ -135,8 +138,8 @@ public class NightbladeSpell extends ImbuementSpell {
                     SpellEventListener.Events.DEALT_DAMAGE_POST,
                     NIGHTBLADE_POST,
                     post -> {
-                        LivingEntity attacker = post.getAttacker();
-                        if (post.getTarget() instanceof LivingEntity target) {
+                        DamageSource source = post.getSource();
+                        if (this.isHoldingImbuement(caster) && source.is(DamageTypes.PLAYER_ATTACK) && post.getTarget() instanceof LivingEntity target) {
                             if (context.hasSkill(SBSkills.NUMBING_POISON)) {
                                 this.addSkillBuff(
                                         target,
@@ -150,7 +153,7 @@ public class NightbladeSpell extends ImbuementSpell {
                             }
 
                             if (context.hasSkill(SBSkills.VAMPIRIC_BLADE)) {
-                                this.heal(attacker, this.bonusDamage * 0.5F);
+                                this.heal(caster, this.bonusDamage * 0.5F);
                             }
 
                             if (context.hasSkill(SBSkills.MUFFLE)) {
@@ -214,8 +217,6 @@ public class NightbladeSpell extends ImbuementSpell {
                         this.getDuration()
                 );
             }
-            this.triggerSpellFX(EffectData.Entity.of(CommonClass.customLocation("nightblade_cast"),
-                    caster.getId(), EntityEffectExecutor.AutoRotate.NONE).setOffset(0, -caster.getEyeHeight(), 0));
             level.playSound(null, context.getCaster().blockPosition(), SpellboundSounds.NIGHTBLADE.get(),
                     SoundSource.PLAYERS,0.8F + level.random.nextFloat() * 0.2F ,0.9F + level.random.nextFloat() * 0.2F );
         }
@@ -227,7 +228,6 @@ public class NightbladeSpell extends ImbuementSpell {
         this.removeSkillBuff(context.getCaster(), SBSkills.NIGHTBLADE);
         this.removeSkillBuff(context.getCaster(), SBSkills.EVASIVE_STANCE);
         this.removeSkillBuff(context.getCaster(), SBSkills.UMBRAL_SIGHT);
-        removeSpellFX(CommonClass.customLocation("nightblade_cast"));
     }
 
     @Override

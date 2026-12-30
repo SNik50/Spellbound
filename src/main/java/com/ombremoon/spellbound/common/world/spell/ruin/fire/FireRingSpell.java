@@ -74,7 +74,10 @@ public class FireRingSpell extends AnimatedSpell implements RadialSpell {
                 ring.captureEntities(this, ring.getBoundingBox());
             });
 
-            context.useCatalyst(SBItems.SMOLDERING_SHARD.get(), this);
+            if (context.hasSkill(SBSkills.VOLCANIC_RIPOSTE)) {
+                context.useCatalyst(SBItems.SMOLDERING_SHARD.get(), this);
+            }
+
             level.playSound(null, BlockPos.containing(this.ringCenter), SoundEvents.FIRECHARGE_USE,
                     SoundSource.PLAYERS, 0.6F, 0.6F);
         }

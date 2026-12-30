@@ -2,6 +2,7 @@ package com.ombremoon.spellbound.common.magic.api.buff;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
+import com.ombremoon.spellbound.common.magic.api.AbstractSpell;
 import com.ombremoon.spellbound.main.CommonClass;
 import com.ombremoon.spellbound.common.init.SBSpells;
 import com.ombremoon.spellbound.common.magic.SpellPath;
@@ -26,7 +27,7 @@ import java.util.function.BiPredicate;
  * @param spellPredicate The condition necessary for the modifier to take effect
  * @param modifier The amount the attribute is modified by. Modifiers are <b><u>ALWAYS</u></b> multiplicative.
  */
-public record SpellModifier(ResourceLocation id, ModifierType modifierType, BiPredicate<SpellType<?>, LivingEntity> spellPredicate, float modifier, float stackMultiplier, int maxStacks) {
+public record SpellModifier(ResourceLocation id, ModifierType modifierType, BiPredicate<AbstractSpell, LivingEntity> spellPredicate, float modifier, float stackMultiplier, int maxStacks) {
     private static final Map<ResourceLocation, SpellModifier> MODIFIER_REGISTRY = new HashMap<>();
     public static final Codec<SpellModifier> CODEC = ResourceLocation.CODEC
             .comapFlatMap(
@@ -52,7 +53,7 @@ public record SpellModifier(ResourceLocation id, ModifierType modifierType, BiPr
     public static final SpellModifier POWERED_BOOTS = registerModifier("powered_boots", ModifierType.POTENCY, (spell, target) -> spell.getIdentifiablePath() == SpellPath.SHOCK, 0.2F);
     public static final SpellModifier RESONANCE = registerModifier("resonance", ModifierType.POTENCY, (spell, target) -> spell.getIdentifiablePath() == SpellPath.SHOCK, 0.05F, 6);
     public static final SpellModifier CONDUCTORS_DIVIDEND = registerModifier("conductors_dividend", ModifierType.POTENCY, (spell, target) -> spell.getIdentifiablePath() == SpellPath.SHOCK, 0.05F, 6);
-    public static final SpellModifier FEAR = registerModifier("fear", ModifierType.POTENCY, (spellType, target) -> true, -0.25F);
+    public static final SpellModifier FEAR = registerModifier("fear", ModifierType.POTENCY, (spell, target) -> true, -0.25F);
     public static final SpellModifier ROTTING_HEART = registerModifier("rotting_heart", ModifierType.POTENCY, (spell, target) -> spell.getIdentifiablePath() == SpellPath.DARK_DIVINE, 0.05F, 5);
     public static final SpellModifier BIO_FUEL = registerModifier("bio_fuel", ModifierType.POTENCY, (spell, target) -> spell.getIdentifiablePath() == SpellPath.DARK_DIVINE, 0.05F, 5);
     public static final SpellModifier OVERCHARGE = registerModifier("overcharge", ModifierType.POTENCY, (spell, target) -> spell.getIdentifiablePath() == SpellPath.DARK_DIVINE, 0.1F, 5);
@@ -60,17 +61,17 @@ public record SpellModifier(ResourceLocation id, ModifierType modifierType, BiPr
 //    public static final SpellModifier GALE_FORCE = registerModifier("gale_force", ModifierType.DURATION, path -> path == SBSpells.CYCLONE.get(), 2F);
     public static final SpellModifier KINETIC_FLOW = registerModifier("kinetic_flow", ModifierType.POTENCY, (spell, target) -> spell.getPath() == SpellPath.RUIN && spell.getSubPath() == SpellPath.FROST, 0.2F);
     public static final SpellModifier LIBRARIAN = registerModifier("librarian", ModifierType.SPELL_XP, (spell, target) -> true, 0.25F);
-    public static final SpellModifier POISON_ESSENCE = registerModifier("poison_essence", ModifierType.POTENCY, (spell, target) -> spell == SBSpells.WILD_MUSHROOM.get(), 0.25F);
-    public static final SpellModifier ARCANE_SURGE = registerModifier("arcane_surge", ModifierType.POTENCY, (spellType, target) -> spellType.getIdentifiablePath() == SpellPath.DIVINE, 0.15F);
-    public static final SpellModifier REPRISAL = registerModifier("reprisal", ModifierType.POTENCY, (spellType, target) -> spellType.getIdentifiablePath() == SpellPath.DIVINE, 0.5F);
-    public static final SpellModifier SACRED_GROUND_POTENCY = registerModifier("sacred_ground_potency", ModifierType.POTENCY, (spellType, target) -> spellType.getIdentifiablePath() == SpellPath.DIVINE, 0.25F);
-    public static final SpellModifier SACRED_GROUND_MANA = registerModifier("sacred_ground_mana", ModifierType.MANA, (spellType, target) -> spellType.getIdentifiablePath() == SpellPath.DIVINE, -0.2F);
-    public static final SpellModifier STRENGTH_FROM_WITHIN = registerModifier("strength_from_within", ModifierType.POTENCY, (spellType, target) -> spellType.getIdentifiablePath() == SpellPath.DIVINE, 0.5F);
+    public static final SpellModifier SYNTHESIS = registerModifier("synthesis", ModifierType.MANA, (spell, target) -> spell.spellType() == SBSpells.WILD_MUSHROOM.get(), -1.0F);
+    public static final SpellModifier POISON_ESSENCE = registerModifier("poison_essence", ModifierType.POTENCY, (spell, target) -> spell.spellType() == SBSpells.WILD_MUSHROOM.get(), 0.25F);
+    public static final SpellModifier ARCANE_SURGE = registerModifier("arcane_surge", ModifierType.POTENCY, (spell, target) -> spell.getIdentifiablePath() == SpellPath.DIVINE, 0.15F);
+    public static final SpellModifier REPRISAL = registerModifier("reprisal", ModifierType.POTENCY, (spell, target) -> spell.getIdentifiablePath() == SpellPath.DIVINE, 0.5F);
+    public static final SpellModifier SACRED_GROUND_POTENCY = registerModifier("sacred_ground_potency", ModifierType.POTENCY, (spell, target) -> spell.getIdentifiablePath() == SpellPath.DIVINE, 0.25F);
+    public static final SpellModifier SACRED_GROUND_MANA = registerModifier("sacred_ground_mana", ModifierType.MANA, (spell, target) -> spell.getIdentifiablePath() == SpellPath.DIVINE, -0.2F);
+    public static final SpellModifier STRENGTH_FROM_WITHIN = registerModifier("strength_from_within", ModifierType.POTENCY, (spell, target) -> spell.getIdentifiablePath() == SpellPath.DIVINE, 0.5F);
     public static final SpellModifier RESIDUAL_DISRUPTION = registerModifier("residual_disruption", ModifierType.CAST_CHANCE, (spell, target) -> true, -0.5F);
     public static final SpellModifier SUPERCHARGE = registerModifier("supercharge", ModifierType.POTENCY, (spell, target) -> spell.getIdentifiablePath() == SpellPath.SHOCK, 0.5F, 3);
-    public static final SpellModifier SYNTHESIS = registerModifier("synthesis", ModifierType.MANA, (spell, target) -> spell == SBSpells.WILD_MUSHROOM.get(), -1.0F);
     public static final SpellModifier UNFOCUSED = registerModifier("unfocused", ModifierType.POTENCY, (spell, target) -> true, -0.1F);
-    public static final SpellModifier UNWANTED_GUESTS = registerModifier("unwanted_guests", ModifierType.POTENCY, (spellType, target) -> true, -0.1F);
+    public static final SpellModifier UNWANTED_GUESTS = registerModifier("unwanted_guests", ModifierType.POTENCY, (spell, target) -> true, -0.1F);
 
     //Set bonus
     public static final SpellModifier PYROMANCER_SET = registerModifier("pyromancer_set_bonus", ModifierType.POTENCY, (spellType, target) -> spellType.getIdentifiablePath() == SpellPath.FIRE, 0.2F);
@@ -86,17 +87,17 @@ public record SpellModifier(ResourceLocation id, ModifierType modifierType, BiPr
     public static final SpellModifier DIVINE_PHIAL = registerModifier("divine_phial", ModifierType.POTENCY, (spellType, living) -> spellType.getPath() == SpellPath.DIVINE, 0.1F);
     public static final SpellModifier CURSED_PHIAL = registerModifier("cursed_phial", ModifierType.POTENCY, (spellType, living) -> spellType.getIdentifiablePath() == SpellPath.DARK_DIVINE, 0.1F);
 
-    private static SpellModifier registerModifier(String name, ModifierType type, BiPredicate<SpellType<?>, LivingEntity> spellPredicate, float modifier, float stackMultiplier, int maxStacks) {
+    private static SpellModifier registerModifier(String name, ModifierType type, BiPredicate<AbstractSpell, LivingEntity> spellPredicate, float modifier, float stackMultiplier, int maxStacks) {
         SpellModifier spellModifier = new SpellModifier(CommonClass.customLocation(name), type, spellPredicate, modifier, stackMultiplier, maxStacks);
         registerModifier(spellModifier);
         return spellModifier;
     }
 
-    private static SpellModifier registerModifier(String name, ModifierType type, BiPredicate<SpellType<?>, LivingEntity> spellPredicate, float modifier, int maxStacks) {
+    private static SpellModifier registerModifier(String name, ModifierType type, BiPredicate<AbstractSpell, LivingEntity> spellPredicate, float modifier, int maxStacks) {
         return registerModifier(name, type, spellPredicate, modifier, modifier, maxStacks);
     }
 
-    private static SpellModifier registerModifier(String name, ModifierType type, BiPredicate<SpellType<?>, LivingEntity> spellPredicate, float modifier) {
+    private static SpellModifier registerModifier(String name, ModifierType type, BiPredicate<AbstractSpell, LivingEntity> spellPredicate, float modifier) {
         return registerModifier(name, type, spellPredicate, modifier, 0.0F, 0);
     }
 
